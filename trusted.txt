@@ -1,0 +1,16 @@
+.agents/skills/agent-workflow-protocol/scripts/lib.sh:21:# Every marker is read through trusted_jq / _trusted_logins: a marker written by an account that is
+.agents/skills/agent-workflow-protocol/scripts/lib.sh:54:: "${trusted_authors:=}"
+.agents/skills/agent-workflow-protocol/scripts/lib.sh:89:trusted_authors:TRUSTED_AUTHORS
+.agents/skills/agent-workflow-protocol/scripts/lib.sh:111:# accounts, the account this agent runs as, or a login in $trusted_authors (comma-separated).
+.agents/skills/agent-workflow-protocol/scripts/lib.sh:121:  list="$(printf '%s,%s' "$(_agent_self)" "$trusted_authors" \
+.agents/skills/agent-workflow-protocol/scripts/lib.sh:127:trusted_jq() {
+.agents/skills/agent-workflow-protocol/scripts/lib.sh:141:        --jq ".[] | select($(trusted_jq)) | (.updated_at // .created_at // \"0\") as \$t | .body | capture(\"<!-- agent:lease [^>]*expires=(?<e>[0-9TZ:-]+)\") | \"\\(\$t) \\(.e)\"" \
+.agents/skills/agent-workflow-protocol/scripts/lib.sh:201:    --jq ".[] | select($(trusted_jq)) | .body | scan(\"<!-- agent:[^>]*-->\")"
+.agents/skills/agent-workflow-protocol/scripts/lib.sh:214:    --jq ".[] | select($(trusted_jq)) | select(.body | contains(\"agent:handoff kind=ready\")) | .created_at" \
+.agents/skills/agent-workflow-protocol/scripts/lib.sh:301:  # The REST pull request has `author_association` and `user.login`, which `trusted_jq` reads. `gh pr list --json` has no
+.agents/skills/agent-workflow-protocol/scripts/lib.sh:305:      .[] | $(trusted_jq) as \$ok
+.agents/skills/agent-workflow-protocol/scripts/lib.sh:322:      $(trusted_jq) as \$ok
+.agents/skills/agent-workflow-protocol/scripts/helpers.mjs:333:export function isTrusted(c, { selfLogin = '', trustedAuthors = [] } = {}) {
+.agents/skills/agent-workflow-protocol/scripts/helpers.mjs:404:    if (!isTrusted(c, trust)) continue;
+.agents/skills/agent-workflow-protocol/scripts/helpers.mjs:423:    if (!isTrusted(c, trust)) continue;
+.agents/skills/agent-workflow-protocol/scripts/helpers.mjs:658: * goes through isTrusted first.

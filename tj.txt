@@ -1,0 +1,41 @@
+
+# ---- Dates and run ids (helpers.mjs) -----------------------------------------
+
+utc_epoch() { node "$AGENT_HELPERS" utc-epoch "$1"; }
+utc_plus()  { node "$AGENT_HELPERS" utc-plus "$1"; }
+
+RUN_ID="${RUN_ID:-$(node "$AGENT_HELPERS" run-id "$runner")}"
+export RUN_ID
+
+# ---- Trust ---------------------------------------------------------------------
+# A marker counts only when its author is trusted: the repository's OWNER, MEMBER or COLLABORATOR
+# accounts, the account this agent runs as, or a login in $trusted_authors (comma-separated).
+
+_agent_self() {
+  [ -n "${_AGENT_SELF+x}" ] || _AGENT_SELF="$(gh api user --jq .login 2>/dev/null || true)"
+  printf '%s' "$_AGENT_SELF"
+}
+
+# The trusted logins as the inside of a jq array literal: "a","b". Never empty, so IN() stays valid.
+_trusted_logins() {
+  local list
+  list="$(printf '%s,%s' "$(_agent_self)" "$trusted_authors" \
+    | jq -Rr 'split(",") | map(gsub("^\\s+|\\s+$"; "") | select(length>0) | @json) | join(",")')"
+  printf '%s' "${list:-\"@@none@@\"}"
+}
+
+# jq predicate (source text) over one REST comment object, for `gh api ... --jq`.
+trusted_jq() {
+  printf '((.author_association | IN("OWNER","MEMBER","COLLABORATOR")) or (.user.login | IN(%s)))' "$(_trusted_logins)"
+}
+
+# ---- Leases ----------------------------------------------------------------------
+
+has_label() { gh "$2" view "$1" --json labels --jq '.labels[].name' | grep -qx -- "$3"; }
+
+# The newest trusted lease is the one written last (updated_at, else created_at; see leaseState in
+# helpers.mjs), because claim and renew edit a step's lease comment in place. `sort -s` keeps thread
+# order for equal times. The expiry is the one in the marker, never the comment's own timestamp.
+lease_live() {
+  local exp now
+  exp=$(gh api "repos/{owner}/{repo}/issues/$1/comments" --paginate \
