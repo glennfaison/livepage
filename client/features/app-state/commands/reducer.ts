@@ -2,6 +2,7 @@ import type { AppAction, AppNode, AppState, HistoryEntry } from "@/client/featur
 import { generateId } from "@/client/lib/utils"
 import { logger } from "@/client/lib/logger"
 import { deepClone } from "@/client/lib/deep-clone"
+import { componentMetadataByTag } from "@/client/features/design-components/registry-store"
 import {
   insertComponent,
   updateComponent,
@@ -209,8 +210,6 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       const { copied, selectedId } = action.payload
       const canAcceptChild = (parentTag: string, childTag: string) => {
         try {
-          // eslint-disable-next-line @typescript-eslint/no-require-imports
-          const { componentMetadataByTag } = require("@/client/features/design-components/registry-store")
           const parentMeta = componentMetadataByTag[parentTag]
           if (!parentMeta?.acceptsChildren) return false
           if (parentMeta.allowedChildTags && !parentMeta.allowedChildTags.includes(childTag)) return false
@@ -218,7 +217,8 @@ export function appReducer(state: AppState, action: AppAction): AppState {
           if (childMeta?.allowedParentTags && !childMeta.allowedParentTags.includes(parentTag)) return false
           return true
         } catch {
-          return true
+          // Fail closed: if metadata is unavailable, do not allow the paste.
+          return false
         }
       }
       const { tree: newTree } = pasteComponent({

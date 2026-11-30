@@ -1,5 +1,6 @@
 import { z } from "zod"
-import { componentMetadataByTag } from "@/client/features/design-components"
+import { componentMetadataByTag } from "@/client/features/design-components/registry-store"
+import "@/client/features/design-components/registry" // ensure all components are registered
 import type { AppNode } from "@/client/features/types"
 
 const allowedAppNodeTags = new Set(Object.keys(componentMetadataByTag))

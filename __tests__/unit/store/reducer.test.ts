@@ -3,6 +3,7 @@ import { createDesignComponentInstance } from "@/client/features/design-componen
 import { appReducer, initialState } from "@/client/features/app-state"
 import type { AppState, AppAction, PersistedSession } from "@/client/features/app-state"
 import { generateId } from "@/client/lib/utils"
+import { registerComponent } from "@/client/features/design-components/registry-store"
 
 describe("App Reducer", () => {
   let state: AppState
@@ -502,3 +503,53 @@ describe("REPLACE_COMPONENT with component templates", () => {
     expect(undone.componentTree).toEqual(before)
   })
 })
+
+  it("rejects pasting a child into a parent that does not accept children (fail closed)", () => {
+    // Register a parent that does not accept children so the guard fails closed.
+    registerComponent({
+      tag: "no-children",
+      name: "No Children",
+      acceptsChildren: false,
+      category: "layout",
+      icon: "box",
+    })
+
+    const pageId = "page-1"
+    const parentId = "rejecting-parent"
+    const stateWithParent: AppState = {
+      ...initialState,
+      componentTree: [
+        {
+          tag: "page",
+          attributes: { id: pageId, title: "Page" },
+          children: [
+            {
+              tag: "no-children",
+              attributes: { id: parentId },
+              children: [],
+            },
+          ],
+        },
+      ],
+      selectedComponentId: parentId,
+    }
+
+    const copied = {
+      tag: "paragraph",
+      attributes: { id: "copied-para" },
+      children: ["hello"],
+    }
+
+    const result = appReducer(stateWithParent, {
+      type: "PASTE_COMPONENT",
+      payload: { copied, selectedId: parentId },
+    })
+
+    // The parent should not have gained the pasted node as a direct child
+    const parentAfter = (result.componentTree[0] as any).children.find((c: any) => c.attributes.id === parentId)
+    expect(parentAfter.children).toHaveLength(0)
+
+    // Paste still occurs as a sibling under the page
+    const pageChildren = (result.componentTree[0] as any).children
+    expect(pageChildren.some((c: any) => String(c.attributes.id).includes("-paste-"))).toBe(true)
+  })
