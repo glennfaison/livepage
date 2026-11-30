@@ -55,14 +55,14 @@ when to use it. Each step has a group skill (picks the work) and an item skill
 4. Shepherding: `shepherd-github-prs` (group), `shepherd-github-pr` (item)
 5. Reviewing: `review-github-prs` (group), `review-github-pr` (item)
 
-`reconcile-github-issues` is a sixth skill that belongs to no step of its own:
-a sweeper that brings issue state in line with the PRs. It closes issues whose
-PR merged, sends issues whose PRs were all closed unmerged to `ready-for-human`,
-repairs conflicting state labels, and clears stale lease labels. It is the only
-skill that changes an issue it has not claimed. `triage-github-issues` calls it
-before it selects work (that housekeeping used to live in `triage-github-issues`
-itself), and it can also be scheduled or run by hand on its own. It never closes
-an issue the repository says to keep open, such as one labeled `evergreen`.
+`reconcile-github-issues` is a sweep within Triaging, not a separate pipeline
+step. It brings issue state in line with the PRs: closes issues whose PR merged,
+sends issues whose PRs were all closed unmerged to `ready-for-human`, repairs
+conflicting state labels, and clears stale lease labels. It is the only skill
+that changes an issue it has not claimed. `triage-github-issues` calls it before
+selecting work, and it can also be scheduled or run by hand on its own. It never
+closes an issue the repository says to keep open, such as one labeled
+`evergreen`.
 
 `implement-github-issue` opens a PR for a `ready-for-agent` issue. An issue that
 is too large for one PR is instead split into linked GitHub sub-issues, marked
