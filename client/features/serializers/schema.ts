@@ -1,11 +1,13 @@
 import { z } from "zod"
 import { componentMetadataByTag } from "@/client/features/design-components/registry-store"
-import "@/client/features/design-components/registry" // ensure all components are registered
 import type { AppNode } from "@/client/features/types"
 
-const allowedAppNodeTags = new Set(Object.keys(componentMetadataByTag))
-
-const appNodeTagSchema = z.string().refine((tag) => allowedAppNodeTags.has(tag), {
+// Live lookup against the registry-store. The store is populated when
+// `design-components/registry` is imported (app bootstrap or tests that need
+// the catalog). Using a live check avoids freezing an empty Set when this
+// module is evaluated before the registry side-effect runs, and avoids an
+// import cycle with the full registry (definitions → editor-controls → app-state).
+const appNodeTagSchema = z.string().refine((tag) => tag in componentMetadataByTag, {
   message: "Invalid component tag",
 })
 
