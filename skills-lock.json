@@ -3,9 +3,10 @@
   "skills": {
     "agent-workflow-protocol": {
       "source": "glennfaison/github-agent-workflow",
+      "commit": "29b0a8d38011ef12d554af276fa35a621c365f99",
       "sourceType": "github",
       "skillPath": "skills/meta/agent-workflow-protocol/SKILL.md",
-      "computedHash": "1122c27ff8b2f989d6a08f00b69a45d1a5211b45bade0c022a4202d16893d2ae",
+      "computedHash": "da3b3565094d95d416662e945cc9b5551ae7c04fd79938073bf0c925ed767b56",
       "installMode": "copy"
     },
     "ask-matt": {
@@ -40,9 +41,10 @@
     },
     "explore-github-repo": {
       "source": "glennfaison/github-agent-workflow",
+      "commit": "29b0a8d38011ef12d554af276fa35a621c365f99",
       "sourceType": "github",
       "skillPath": "skills/pipeline/explore-github-repo/SKILL.md",
-      "computedHash": "816111665fb39b9d33f40373c1c6df1908838c24c52447181858f71d5251b184",
+      "computedHash": "1054cc1d1a4804bbeb72c6a9b35983a461ac0796f451bb505bbdbbd0f0341395",
       "installMode": "copy"
     },
     "fallow": {
@@ -71,16 +73,18 @@
     },
     "file-github-issues": {
       "source": "glennfaison/github-agent-workflow",
+      "commit": "29b0a8d38011ef12d554af276fa35a621c365f99",
       "sourceType": "github",
       "skillPath": "skills/pipeline/file-github-issues/SKILL.md",
-      "computedHash": "61816b652d9ebbf96a3518990356813fef35c515ae8ba47ae8720c11a3420718",
+      "computedHash": "0bf86cadb65a79a55b0e0a4d6c99b56c2bda59feec716bb9745baad06d1225e0",
       "installMode": "copy"
     },
     "grill-via-github-comments": {
       "source": "glennfaison/github-agent-workflow",
+      "commit": "29b0a8d38011ef12d554af276fa35a621c365f99",
       "sourceType": "github",
       "skillPath": "skills/utility/grill-via-github-comments/SKILL.md",
-      "computedHash": "8df95342796ff7da76a13494f4098427aa5ab03ee8d218d0bc8ba106b8804474",
+      "computedHash": "271d8f1db7ba238708fbf615ff8f4a6fa47d7499b5eec46be7fb5d198a121475",
       "installMode": "copy"
     },
     "grill-with-docs": {
@@ -97,6 +101,7 @@
     },
     "implement-github-issue": {
       "source": "glennfaison/github-agent-workflow",
+      "commit": "29b0a8d38011ef12d554af276fa35a621c365f99",
       "sourceType": "github",
       "skillPath": "skills/pipeline/implement-github-issue/SKILL.md",
       "computedHash": "b3c780522618127bb07d2834019f1ed8ec0338ad51573757f09a2b3eabe95ac3",
@@ -104,6 +109,7 @@
     },
     "implement-github-issues": {
       "source": "glennfaison/github-agent-workflow",
+      "commit": "29b0a8d38011ef12d554af276fa35a621c365f99",
       "sourceType": "github",
       "skillPath": "skills/pipeline/implement-github-issues/SKILL.md",
       "computedHash": "89598900513d996dadc36faa21f3f1084780248d7d163c24cde70ef20ae0c4cc",
@@ -123,16 +129,18 @@
     },
     "merge-safety": {
       "source": "glennfaison/github-agent-workflow",
+      "commit": "29b0a8d38011ef12d554af276fa35a621c365f99",
       "sourceType": "github",
       "skillPath": "skills/utility/merge-safety/SKILL.md",
-      "computedHash": "a83bfdd9ab9381cbc54d182a318320a36de0e9241aea36e3c8caa2bf1d9c0727",
+      "computedHash": "23c39c9ab10cde9b5a727b5d6d9c6d4b9c1565e724090554cc911eacd521514c",
       "installMode": "copy"
     },
     "pipeline-guide": {
       "source": "glennfaison/github-agent-workflow",
+      "commit": "29b0a8d38011ef12d554af276fa35a621c365f99",
       "sourceType": "github",
       "skillPath": "skills/meta/pipeline-guide/SKILL.md",
-      "computedHash": "1af67ee20caeb9b584cc6da597df327b1b288b6765259b9c7bc76e038da3d716",
+      "computedHash": "f883b459f59e7874af410c6fcec76505a27f570da96d421f10f9510378b7fe19",
       "installMode": "copy"
     },
     "pr": {
@@ -149,6 +157,7 @@
     },
     "reconcile-github-issues": {
       "source": "glennfaison/github-agent-workflow",
+      "commit": "29b0a8d38011ef12d554af276fa35a621c365f99",
       "sourceType": "github",
       "skillPath": "skills/pipeline/reconcile-github-issues/SKILL.md",
       "computedHash": "d445b928c231cf110afc0a9fabc2872c83c7917b7041c2040878a14aeff0b4b0",
@@ -168,13 +177,15 @@
     },
     "retrospective": {
       "source": "glennfaison/github-agent-workflow",
+      "commit": "29b0a8d38011ef12d554af276fa35a621c365f99",
       "sourceType": "github",
       "skillPath": "skills/utility/retrospective/SKILL.md",
-      "computedHash": "86966ae1964372d2b45161b9d2678178ced2b2d79691268d66222d2c58014fc9",
+      "computedHash": "68bdec32c6f43c35899a062a40ee3134615ccf15c25980c90c0c093c45f0f987",
       "installMode": "copy"
     },
     "review-github-pr": {
       "source": "glennfaison/github-agent-workflow",
+      "commit": "29b0a8d38011ef12d554af276fa35a621c365f99",
       "sourceType": "github",
       "skillPath": "skills/pipeline/review-github-pr/SKILL.md",
       "computedHash": "dafbd0c70c9afe03537ec7d4f55a5e2e1834a503ccbb50673ce4249392f0834c",
@@ -182,6 +193,7 @@
     },
     "review-github-prs": {
       "source": "glennfaison/github-agent-workflow",
+      "commit": "29b0a8d38011ef12d554af276fa35a621c365f99",
       "sourceType": "github",
       "skillPath": "skills/pipeline/review-github-prs/SKILL.md",
       "computedHash": "ed6b0852c933534085941d27526ff4dfc7ebe009926bc292d6cc8839733d7255",
@@ -189,13 +201,15 @@
     },
     "runner-prompts": {
       "source": "glennfaison/github-agent-workflow",
+      "commit": "29b0a8d38011ef12d554af276fa35a621c365f99",
       "sourceType": "github",
       "skillPath": "skills/meta/runner-prompts/SKILL.md",
-      "computedHash": "9fb979d4689cfb57232030640099fcb7a9cff20db0266a9f16d9305ca9d2856d",
+      "computedHash": "75c577caa5cde872e8b710027886f8ce56f0dd7a5bdb7402dd210469e000ecba",
       "installMode": "copy"
     },
     "setup-github-agent-workflow": {
       "source": "glennfaison/github-agent-workflow",
+      "commit": "29b0a8d38011ef12d554af276fa35a621c365f99",
       "sourceType": "github",
       "skillPath": "skills/meta/setup-github-agent-workflow/SKILL.md",
       "computedHash": "2663a161e51eb0cd3dfb2ff39e14f4916422c04b6a7812574b5aeed8371ba432",
@@ -209,13 +223,15 @@
     },
     "shepherd-github-pr": {
       "source": "glennfaison/github-agent-workflow",
+      "commit": "29b0a8d38011ef12d554af276fa35a621c365f99",
       "sourceType": "github",
       "skillPath": "skills/pipeline/shepherd-github-pr/SKILL.md",
-      "computedHash": "67a5a85465258517da4078a691c3086659fd954d62664e9349c9d2e5651f1611",
+      "computedHash": "811f7095899e02cbb2254ef4b08d82e7fa5676f421f776487f9d8fe781534b4d",
       "installMode": "copy"
     },
     "shepherd-github-prs": {
       "source": "glennfaison/github-agent-workflow",
+      "commit": "29b0a8d38011ef12d554af276fa35a621c365f99",
       "sourceType": "github",
       "skillPath": "skills/pipeline/shepherd-github-prs/SKILL.md",
       "computedHash": "e44a805d6154b9d12449be4ffc5be7e7f93021dd56e73ca7c8d432fd9acf6089",
@@ -247,6 +263,7 @@
     },
     "triage-github-issue": {
       "source": "glennfaison/github-agent-workflow",
+      "commit": "29b0a8d38011ef12d554af276fa35a621c365f99",
       "sourceType": "github",
       "skillPath": "skills/pipeline/triage-github-issue/SKILL.md",
       "computedHash": "fd7b359326b50aa1adf90fd46e1192b313c9ae58cc90b39ad089009329c95409",
@@ -254,6 +271,7 @@
     },
     "triage-github-issues": {
       "source": "glennfaison/github-agent-workflow",
+      "commit": "29b0a8d38011ef12d554af276fa35a621c365f99",
       "sourceType": "github",
       "skillPath": "skills/pipeline/triage-github-issues/SKILL.md",
       "computedHash": "6b1e287ab1b33f2b9ff3395080316700b40b05687de730d11a64ed5daaa8b42f",
@@ -261,6 +279,7 @@
     },
     "unattended-triage": {
       "source": "glennfaison/github-agent-workflow",
+      "commit": "29b0a8d38011ef12d554af276fa35a621c365f99",
       "sourceType": "github",
       "skillPath": "skills/utility/unattended-triage/SKILL.md",
       "computedHash": "408a5f1dacb85c80cca3622d0fea66dabae0e681702cc683fe77089aa3cebd56",
