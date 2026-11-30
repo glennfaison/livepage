@@ -25,6 +25,8 @@ export {
   type LinkedInProfile,
 } from "./oauth"
 
+export { rejectExplicitCrossOrigin } from "./origin-guard"
+
 export function buildLinkedInAuthorizationUrl(state: string): URL {
   return createAuthorizationUrl(state, getLinkedInConfig())
 }
