@@ -9,7 +9,27 @@ The table of contents for this package. It says which skill to look for and when
 
 Call a skill by its name through the Skill tool (or `/name` where your runner has slash commands). Skills never link to each other by path, because where a skill lives depends on how the package was installed.
 
-## Which skill, when
+## Contract
+
+Reference material, never run, so it has no effects to check. See **Contracts** in the protocol.
+
+```yaml
+kind: reference
+```
+
+## Inputs
+
+**Free text.** Optional. Ignored: this skill is a read-only index.
+
+**Key-value pairs.** None.
+
+**Implicit dependencies.** None. It only describes the other skills.
+
+## Process
+
+Use this index to choose the skill for the task. Read that skill's contract to understand its guarantees and its process to understand how it works.
+
+### Which skill, when
 
 | Skill | Kind | Use it when |
 |---|---|---|
@@ -39,7 +59,7 @@ Every skill opens with a `## Contract`: what it needs before it runs, the result
 
 Two skills are not in this package: `tdd` and `code-review` from mattpocock/skills, which `implement-github-issue` and `review-github-pr` call.
 
-## How the flow works
+### How the flow works
 
 ```
 explore ──► triage ──► implement ──► shepherd ──► review ──► merged
@@ -56,19 +76,3 @@ The steps never call each other. They coordinate through labels, hidden marker c
 | Implementing | Opens a PR and sets `agent:pr-open` on the issue and `agent:needs-work` on the PR. An issue that is too large is split instead: linked sub-issues and an `agent:split` marker, the issue left as it is. Lease: `agent:in-progress` |
 | Shepherding | Fixes failures, then the ready handoff and `agent:ready-for-review`. Lease: `agent:in-progress` |
 | Reviewing | Merges pinned to the reviewed commit, or the review handoff and back to `agent:needs-work`. Lease: `agent:in-progress` |
-
-## Contract
-
-Reference material, never run, so it has no effects to check. See **Contracts** in the protocol.
-
-```yaml
-kind: reference
-```
-
-## Inputs
-
-**Free text.** Optional. Ignored: this skill is a read-only index.
-
-**Key-value pairs.** None.
-
-**Implicit dependencies.** None. It only describes the other skills.
