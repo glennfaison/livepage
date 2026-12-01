@@ -1,5 +1,5 @@
-import { parseComponentTemplateDefinition } from "../../component-schema"
-import { describeComponentTemplateDisplayCatalog, getComponentTemplateById } from "../../component-registry"
+import { parseComponentTemplateDefinition } from "../schema"
+import { describeComponentTemplateDisplayCatalog, getComponentTemplateById } from "../registry"
 import { callToActionTemplate } from "./call-to-action"
 
 describe("call-to-action component template", () => {

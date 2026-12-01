@@ -1,5 +1,5 @@
-import { createApplyComponentTemplateActions } from "./component-actions"
-import { callToActionTemplate } from "./definitions/component-templates/call-to-action"
+import { createApplyComponentTemplateActions } from "./actions"
+import { callToActionTemplate } from "./definitions/call-to-action"
 import type { AppAction, AppNode } from "@/client/features/types"
 
 type ReplaceAction = Extract<AppAction, { type: "REPLACE_COMPONENT" }>
