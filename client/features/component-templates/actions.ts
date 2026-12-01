@@ -1,7 +1,7 @@
 import type { AppAction, AppNode } from "@/client/features/types"
 import { cloneNodeWithNewIds } from "@/client/features/app-state/commands/helpers"
 import "@/client/features/design-components/registry"
-import type { ComponentTemplateDefinition } from "@/client/features/templates/component-schema"
+import type { ComponentTemplateDefinition } from "@/client/features/component-templates/schema"
 import { getComponentsAllowedIn } from "@/client/features/design-components/registry-store"
 
 /**

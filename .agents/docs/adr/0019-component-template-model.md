@@ -1,6 +1,6 @@
 # Component template model
 
-**Status:** Accepted
+**Status:** Accepted, amended by [ADR 0021](./0021-component-templates-have-one-home.md).
 
 ## Context
 

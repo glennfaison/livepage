@@ -4,8 +4,10 @@ import React from "react"
 import { captureEvent } from "@/client/lib/observability"
 import { Button } from "@/client/components/ui/button"
 import { useAppState } from "@/client/features/app-state"
-import { getComponentTemplatesAllowedIn, type ComponentTemplateDisplaySummary } from "@/client/features/templates/component-registry"
-import { createApplyComponentTemplateActions } from "@/client/features/templates/component-actions"
+// Deep imports on purpose: the component-templates barrel pulls in `serializers/schema`, which
+// imports the design-components barrel, so importing it from here would form an import cycle.
+import { getComponentTemplatesAllowedIn, type ComponentTemplateDisplaySummary } from "@/client/features/component-templates/registry"
+import { createApplyComponentTemplateActions } from "@/client/features/component-templates/actions"
 import type { AppNode } from "@/client/features/types"
 
 export function useComponentTemplateSettingsEditor({

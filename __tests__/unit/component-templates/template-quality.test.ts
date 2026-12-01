@@ -1,8 +1,7 @@
 import { existsSync } from "node:fs"
 import path from "node:path"
-import { componentTemplateRegistry } from "@/client/features/component-templates"
+import { getComponentTemplateRegistry, type TemplateNode } from "@/client/features/component-templates"
 import { componentMetadataByTag } from "@/client/features/design-components"
-import type { TemplateNode } from "@/client/features/templates/template-helpers"
 
 const publicDir = path.join(process.cwd(), "public")
 
@@ -13,8 +12,8 @@ function collectIds(node: Readonly<TemplateNode>, ids: string[]): void {
   }
 }
 
-describe.each(componentTemplateRegistry.map((template) => [template.id, template] as const))("component template quality: %s", (_id, template) => {
-  const root = template.content.root[0]
+describe.each(getComponentTemplateRegistry().map((template) => [template.id, template] as const))("component template quality: %s", (_id, template) => {
+  const root = template.content.root
 
   it("uses unique component ids", () => {
     const ids: string[] = []

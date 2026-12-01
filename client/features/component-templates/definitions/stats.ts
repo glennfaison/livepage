@@ -1,4 +1,4 @@
-import type { ComponentTemplateDefinition } from "@/client/features/templates/component-schema"
+import type { ComponentTemplateDefinition } from "@/client/features/component-templates/schema"
 
 export const statsTemplate = {
   schema: "livepage-component-template",
