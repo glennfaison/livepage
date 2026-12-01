@@ -11,6 +11,7 @@ import { cn } from "@/client/lib/utils"
 import {
   CanvasRenderer,
   ComponentOperationsContext,
+  PageSwitcher,
   Toolbar,
   useComponentOperations,
   useHistoryOperations,
@@ -531,17 +532,28 @@ export default function BuilderPage() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Editing page</p>
-                  <Input
-                    key={currentPage?.attributes.id}
-                    value={pageTitleDraft.value}
-                    onChange={(e) => pageTitleDraft.changeDraft(e.target.value)}
-                    onKeyDown={pageTitleDraft.handleKeyDown}
-                    onBlur={pageTitleDraft.handleBlur}
-                    aria-label="Page title"
-                    className="h-8 w-full min-w-0 max-w-full border-0 bg-transparent px-0 text-lg font-semibold shadow-none focus-visible:ring-0 sm:max-w-sm"
-                    id="page-title"
-                    placeholder="Page Title"
-                  />
+                  {pageBuilderMode === "edit" ? (
+                    <PageSwitcher
+                      key={currentPage?.attributes.id}
+                      componentTree={state.componentTree}
+                      activePageId={currentPage?.attributes.id}
+                      dispatch={dispatch}
+                      pageTitle={currentPage?.attributes.title ?? ""}
+                      onPageTitleChange={commitPageTitle}
+                    />
+                  ) : (
+                    <Input
+                      key={currentPage?.attributes.id}
+                      value={pageTitleDraft.value}
+                      onChange={(e) => pageTitleDraft.changeDraft(e.target.value)}
+                      onKeyDown={pageTitleDraft.handleKeyDown}
+                      onBlur={pageTitleDraft.handleBlur}
+                      aria-label="Page title"
+                      className="h-8 w-full min-w-0 max-w-full border-0 bg-transparent px-0 text-lg font-semibold shadow-none focus-visible:ring-0 sm:max-w-sm"
+                      id="page-title"
+                      placeholder="Page Title"
+                    />
+                  )}
                 </div>
               </div>
               <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted-foreground">
