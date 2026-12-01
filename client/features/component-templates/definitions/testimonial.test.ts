@@ -1,5 +1,5 @@
-import { parseComponentTemplateDefinition } from "../../component-schema"
-import { describeComponentTemplateDisplayCatalog, getComponentTemplateById } from "../../component-registry"
+import { parseComponentTemplateDefinition } from "../schema"
+import { describeComponentTemplateDisplayCatalog, getComponentTemplateById } from "../registry"
 import { testimonialTemplate } from "./testimonial"
 
 describe("testimonial component template", () => {

@@ -3,7 +3,7 @@
 import { PageBuilderErrorBoundary } from "@/client/components/error-boundary"
 import { CanvasRenderer } from "@/client/features/page-builder"
 import { DragDropProvider } from "@/client/features/design-components/editor-controls"
-import { getComponentTemplateById } from "@/client/features/templates/component-registry"
+import { getComponentTemplateById } from "@/client/features/component-templates"
 import { ChevronLeft, Layers } from "lucide-react"
 import Link from "next/link"
 import React from "react"

@@ -1,7 +1,7 @@
-import { node, text } from "@/client/features/templates/template-helpers"
-import { validateAndMigrateComponentTemplate, type ComponentTemplateDefinition } from "@/client/features/component-templates/schema"
+import { text } from "@/client/features/component-templates/helpers"
+import type { ComponentTemplateDefinition } from "@/client/features/component-templates/schema"
 
-export const calloutComponentTemplate = validateAndMigrateComponentTemplate({
+export const calloutComponentTemplate = {
   schema: "livepage-component-template",
   version: 1,
   id: "callout-component",
@@ -13,13 +13,10 @@ export const calloutComponentTemplate = validateAndMigrateComponentTemplate({
     thumbnail: "/component-template-thumbnails/callout-component.svg",
   },
   content: {
-    root: [
-      node("callout", "callout-root", {
-        tone: "info",
-      }, [
-        text("header3", "callout-heading", "Important notice"),
-        text("paragraph", "callout-body", "This is a callout component that can be placed inside any container on the page."),
-      ]),
-    ],
-  } satisfies ComponentTemplateDefinition["content"],
-} as const)
+    // `callout` is a text-leaf component: it renders only string children, so the
+    // text goes directly on the root rather than in nested header/paragraph nodes.
+    root: text("callout", "callout-root", "Important notice: this callout can be placed inside any container on the page.", {
+      tone: "info",
+    }),
+  },
+} as const satisfies ComponentTemplateDefinition

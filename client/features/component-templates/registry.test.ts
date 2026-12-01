@@ -3,7 +3,7 @@ import {
   getComponentTemplateById,
   getComponentTemplateRegistry,
   getComponentTemplatesAllowedIn,
-} from "./component-registry"
+} from "./registry"
 import { getComponentsAllowedIn } from "@/client/features/design-components/registry-store"
 
 describe("component template registry", () => {

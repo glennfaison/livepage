@@ -1,5 +1,5 @@
-import { parseComponentTemplateDefinition, type ComponentTemplateDefinition } from "./component-schema"
-import { callToActionTemplate } from "./definitions/component-templates/call-to-action"
+import { parseComponentTemplateDefinition, type ComponentTemplateDefinition } from "./schema"
+import { callToActionTemplate } from "./definitions/call-to-action"
 
 type TemplateAppNode = Readonly<{
   tag: string

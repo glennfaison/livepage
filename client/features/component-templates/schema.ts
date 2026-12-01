@@ -1,25 +1,40 @@
+import { appNodeSchema } from "@/client/features/serializers/schema"
 import { z } from "zod"
-import { appNodeTreeSchema } from "@/client/features/serializers/schema"
 
 export const CURRENT_COMPONENT_TEMPLATE_VERSION = 1
 
-export const componentTemplateDefinitionSchema = z.object({
-  schema: z.literal("livepage-component-template"),
-  version: z.number().int().positive().max(CURRENT_COMPONENT_TEMPLATE_VERSION),
-  id: z.string().min(1),
-  metadata: z.object({
-    name: z.string().min(1).max(120),
-    description: z.string().min(1).max(600),
-    category: z.string().min(1).max(80),
-    tags: z.array(z.string().min(1).max(60)).min(1),
-    thumbnail: z.string().min(1),
-  }),
-  content: z.object({
-    root: appNodeTreeSchema,
-  }),
-}).strict()
+function buildComponentTemplateDefinitionSchema() {
+  return z.object({
+    schema: z.literal("livepage-component-template"),
+    version: z.number().int().positive().max(CURRENT_COMPONENT_TEMPLATE_VERSION),
+    id: z.string().min(1),
+    metadata: z.object({
+      name: z.string().min(1),
+      description: z.string().min(1),
+      category: z.string().min(1),
+      tags: z.array(z.string().min(1)).min(1),
+      thumbnail: z.string().min(1),
+    }),
+    content: z.object({
+      root: appNodeSchema,
+    }),
+  }).strict()
+}
 
-export type ComponentTemplateDefinition = z.infer<typeof componentTemplateDefinitionSchema>
+let componentTemplateDefinitionSchemaCache: ReturnType<typeof buildComponentTemplateDefinitionSchema> | null = null
+
+function getComponentTemplateDefinitionSchema(): ReturnType<typeof buildComponentTemplateDefinitionSchema> {
+  if (componentTemplateDefinitionSchemaCache === null) {
+    componentTemplateDefinitionSchemaCache = buildComponentTemplateDefinitionSchema()
+  }
+  return componentTemplateDefinitionSchemaCache
+}
+
+export type ComponentTemplateDefinition = z.infer<ReturnType<typeof buildComponentTemplateDefinitionSchema>>
+
+export function parseComponentTemplateDefinition(input: unknown): ComponentTemplateDefinition {
+  return getComponentTemplateDefinitionSchema().parse(input)
+}
 
 export type ComponentTemplateMigration = (
   template: ComponentTemplateDefinition
@@ -36,11 +51,11 @@ export function migrateComponentTemplateToCurrent(template: ComponentTemplateDef
     }
     migrated = migration(migrated)
   }
-  return { ...migrated, version: CURRENT_COMPONENT_TEMPLATE_VERSION }
+  return { ...migrated, version: CURRENT_COMPONENT_TEMPLATE_VERSION } as ComponentTemplateDefinition
 }
 
 export function validateAndMigrateComponentTemplate(input: unknown): ComponentTemplateDefinition {
-  const parsed = componentTemplateDefinitionSchema.parse(input)
+  const parsed = parseComponentTemplateDefinition(input)
   if (parsed.version < CURRENT_COMPONENT_TEMPLATE_VERSION) {
     return migrateComponentTemplateToCurrent(parsed)
   }
