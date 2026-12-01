@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { getComponentTemplateRegistry } from "@/client/features/templates/component-registry"
+import { getComponentTemplateRegistry } from "@/client/features/component-templates"
 
 /**
  * Visual regression tests for every registered component template.
