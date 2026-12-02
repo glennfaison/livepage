@@ -7,6 +7,8 @@ export {
   useComponentOperations,
   useHistoryOperations,
 } from "./hooks"
+export { usePageImportExport } from "./use-page-import-export"
+export { useStaleLockRecovery } from "./use-stale-lock-recovery"
 export { Toolbar } from "./toolbar"
 export { PageSwitcher } from "./page-switcher"
 export { CanvasRenderer } from "./canvas-renderer"
