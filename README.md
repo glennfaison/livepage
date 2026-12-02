@@ -98,7 +98,7 @@ Test categories and the CI job order are described in [`.agents/docs/TESTING.md`
 The dev, build, start, and test commands rebuild the HTML export runtime automatically, and `npm install` builds it once (the `postinstall` script). It is generated into `client/features/serializers/html/generated/`, which is git-ignored.
 
 The standalone HTML browser tests run in headless Chromium against both the live
-`/try?page-template=<id>&mode=preview` page and the exact exported HTML for every bundled
+`/try?page-template=<id>&mode=preview` page and the exported page contents for every bundled
 page template at desktop and mobile viewport sizes. They fulfill pinned React imports
 from locally installed React packages and use the preview's local font assets, so
 the comparison does not depend on CDN availability. To install the browser locally,
@@ -146,7 +146,7 @@ An HTML export is a single file that opens directly in a modern browser, with no
 - Self-contained export (`Download self-contained HTML`, or the command palette action) is a single file that inlines the compiled CSS, embeds image, favicon, and Open Graph assets as base64 data URLs, and bundles React locally. It does not load esm.sh or Google Fonts. Assets that cannot be fetched at export time stay as URLs.
 - The export runtime uses the registered preview data-source implementations. Network-backed sources must allow the exported page's origin through CORS.
 - Image and other asset URLs stay as references in the default export. They are not embedded. Root-relative public image paths are made absolute against the builder's origin so they can load when the exported file is opened locally. Self-contained export embeds fetchable images instead.
-- Template parity covers initial content and layout at desktop and mobile sizes; live data-source runtime states are not guaranteed to remain visually identical.
+- Standalone exports preserve the page's theme and styling while omitting the editor's centered frame, margins, border, and shadow. Initial page content is checked at desktop and mobile sizes; live data-source runtime states are not guaranteed to remain visually identical.
 
 ## Bundled templates
 

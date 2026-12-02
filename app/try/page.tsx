@@ -568,7 +568,10 @@ export default function BuilderPage() {
 
           <PageBuilderErrorBoundary>
             {pageBuilderMode === "preview" && previewDevice !== "desktop" && iframeSrc ? (
-              <div className="flex-1 flex items-start justify-center overflow-auto bg-muted/30 p-4">
+              <div
+                id="page-preview-viewport"
+                className="flex-1 flex items-start justify-center overflow-auto bg-muted/30 p-4"
+              >
                 <div
                   className="relative bg-background border shadow-xl rounded-lg overflow-hidden"
                   style={{
@@ -579,6 +582,7 @@ export default function BuilderPage() {
                   }}
                 >
                   <iframe
+                    id="page-preview-frame"
                     src={iframeSrc}
                     title={`${previewDevice} preview`}
                     className="w-full h-full border-0"

@@ -87,7 +87,41 @@ describe("page-component", () => {
       expect(card).toBeTruthy()
       expect(card!.className).toContain("bg-card")
       expect(card!.className).toContain("border-border")
+      expect(card!.className).toContain("md:w-[90%]")
+      expect(card!.className).toContain("mx-auto")
+      expect(card!.className).toContain("shadow-sm")
+      expect(card!.className).toContain("mt-8")
       expect(card!.className).not.toMatch(/bg-white|bg-gray-/)
+    })
+
+    it("keeps page styling and removes only the editor frame in standalone HTML", () => {
+      const { container } = render(
+        <QueryClientProvider client={new QueryClient()}>
+          <PreviewComponent
+            pageBuilderMode="preview"
+            component={{
+              ...basePage(),
+              attributes: {
+                id: "page-1",
+                title: "Test Page",
+                "custom-classes": "bg-yellow-300 p-6",
+              },
+            }}
+            selectedComponentId=""
+            selectedComponentAncestors={[]}
+            isStandaloneHtmlExport={true}
+          />
+        </QueryClientProvider>
+      )
+
+      const section = container.querySelector("section")
+      const surface = section?.querySelector(":scope > div")
+      expect(section?.className).toBe("w-full")
+      expect(surface?.className).toContain("bg-yellow-300")
+      expect(surface?.className).toContain("p-6")
+      expect(surface?.className).toContain("min-h-screen")
+      expect(surface?.className).toContain("w-full")
+      expect(surface?.className).not.toMatch(/md:w-\[90%\]|mx-auto|shadow-sm|border-border|rounded-md|mt-8/)
     })
 
     it("uses semantic theme tokens for the canvas and card in preview mode", () => {

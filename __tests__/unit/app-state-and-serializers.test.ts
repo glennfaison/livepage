@@ -90,6 +90,30 @@ describe("app-state selectors and serializers", () => {
     expect(html).not.toContain("<script>alert(1)</script>")
   })
 
+  it("preserves the page node and its styling in the export payload", () => {
+    const children: AppNode[] = [{
+      tag: "column",
+      attributes: { id: "content-root", "custom-classes": "w-full bg-yellow-300" },
+      children: [{ tag: "paragraph", attributes: {}, children: ["Content"] }],
+    }]
+    const page: AppNode = {
+      tag: "page",
+      attributes: {
+        id: "page-1",
+        title: "Exported page",
+        "custom-classes": "bg-yellow-300 p-6",
+      },
+      children,
+    }
+
+    const html = serializeAppStateAsHtml([page])
+    const data = html.match(/<script id="livepage-data" type="application\/json">([\s\S]*?)<\/script>/)?.[1]
+
+    expect(data).toBeDefined()
+    expect(JSON.parse(data!)).toEqual([page])
+    expect(html).toContain("<title>Exported page</title>")
+  })
+
   it("includes a Content Security Policy meta tag that restricts external resources", () => {
     const html = serializeAppStateAsHtml(appState.componentTree as any)
     expect(html).toContain('<meta http-equiv="Content-Security-Policy"')
