@@ -113,18 +113,37 @@ describe("prompt-assist routes", () => {
     expect(await response.json()).toEqual({ satisfaction: null, done: true, edits: [] })
   })
 
-  it("returns 429 with Retry-After past the per-minute limit, per client and per route", async () => {
+  it("returns 429 with Retry-After past the shared match/draft per-minute limit per client", async () => {
     process.env.PROMPT_ASSIST_RATE_LIMIT_PER_MINUTE = "2"
-    const send = (ip: string) => matchPost(post("match", ip, { prompt: "a dark resume", catalog }))
+    const match = (ip: string) => matchPost(post("match", ip, { prompt: "a dark resume", catalog }))
+    const draft = (ip: string) => draftPost(post("draft", ip, { prompt: "x", pageTemplate: draftTemplate }))
 
-    expect((await send("9.9.9.9")).status).toBe(200)
-    expect((await send("9.9.9.9")).status).toBe(200)
-    const limited = await send("9.9.9.9")
-    expect(limited.status).toBe(429)
-    expect(Number(limited.headers.get("retry-after"))).toBeGreaterThan(0)
+    // Two match requests exhaust the shared bucket for 9.9.9.9.
+    expect((await match("9.9.9.9")).status).toBe(200)
+    expect((await match("9.9.9.9")).status).toBe(200)
+    const limitedMatch = await match("9.9.9.9")
+    expect(limitedMatch.status).toBe(429)
+    expect(Number(limitedMatch.headers.get("retry-after"))).toBeGreaterThan(0)
 
-    expect((await send("8.8.8.8")).status).toBe(200)
-    expect((await draftPost(post("draft", "9.9.9.9", { prompt: "x", pageTemplate: draftTemplate }))).status).toBe(200)
+    // Draft shares the same bucket: next request from the same client is also 429.
+    const limitedDraft = await draft("9.9.9.9")
+    expect(limitedDraft.status).toBe(429)
+
+    // A different client is unaffected.
+    expect((await match("8.8.8.8")).status).toBe(200)
+    expect((await draft("8.8.8.8")).status).toBe(200)
+  })
+
+  it("does not count refine against the match/draft rate-limit bucket", async () => {
+    process.env.PROMPT_ASSIST_RATE_LIMIT_PER_MINUTE = "1"
+    process.env.PROMPT_ASSIST_REFINE_RATE_LIMIT_PER_MINUTE = "10"
+    const page = describePage(clonePageTemplatePages(getPageTemplateById("landing-page-saas")!))
+
+    expect((await matchPost(post("match", "4.4.4.4", { prompt: "a dark resume", catalog }))).status).toBe(200)
+    // Match bucket exhausted, but refine uses its own limiter.
+    expect((await refinePost(post("refine", "4.4.4.4", { prompt: "airy", page }))).status).toBe(200)
+    // Draft shares the match bucket and is limited.
+    expect((await draftPost(post("draft", "4.4.4.4", { prompt: "x", pageTemplate: draftTemplate }))).status).toBe(429)
   })
 
   it("never leaks provider or internal errors to the client", async () => {
