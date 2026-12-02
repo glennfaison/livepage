@@ -196,7 +196,9 @@ test("renders the exact standalone HTML serializer artifact in Chromium", async 
     })).toBeVisible()
     await expect(page.getByText("Hello Ada Lovelace", { exact: true })).toBeVisible()
     await expect(page.getByRole("button", { name: "Continue" })).toBeVisible()
-    await expect(page.locator("#livepage-root > section")).toBeVisible()
+    await expect(page.locator("#livepage-root > section > div > h1")).toBeVisible()
+    await expect(page.locator("#livepage-root > section > div > p")).toBeVisible()
+    await expect(page.locator("#livepage-root > section > div > button")).toBeVisible()
     expect(fulfilledPinnedImports).toEqual(new Set([reactUrl, reactDomUrl, reactJsxRuntimeUrl]))
     expect(blockedExternalRequests).toEqual([])
     expect(pageErrors).toEqual([])
@@ -239,62 +241,30 @@ async function getLocalInterStyles(
   }, origin)
 }
 
-async function readPreviewSnapshot(
+async function readPageContentSnapshot(
   page: import("@playwright/test").Page,
   selector: string,
   exportOrigin: string,
 ) {
   return page.locator(selector).evaluate((root, exportOrigin) => {
-    const styleProperties = [
-      "display", "position", "box-sizing", "width", "min-width", "max-width",
-      "height", "min-height", "max-height", "margin-top", "margin-right",
-      "margin-bottom", "margin-left", "padding-top", "padding-right",
-      "padding-bottom", "padding-left", "gap", "row-gap", "column-gap",
-      "flex", "flex-direction", "flex-wrap", "align-items", "justify-content",
-      "color", "background-color", "font-family", "font-size", "font-weight",
-      "line-height", "letter-spacing", "text-align", "border-top-width",
-      "border-right-width", "border-bottom-width", "border-left-width",
-      "border-top-color", "border-radius", "overflow", "object-fit", "box-shadow",
-    ]
-    const rootRect = root.getBoundingClientRect()
-    const elements = [root, ...Array.from(root.querySelectorAll("*"))]
-
-    return {
-      rootWidth: Math.round(rootRect.width * 100) / 100,
-      elements: elements.map((element) => {
-        const rect = element.getBoundingClientRect()
-        const computed = getComputedStyle(element)
-        const fontFamily = computed.fontFamily
-        return {
-          tag: element.tagName,
-          text: Array.from(element.childNodes)
-            .filter((node) => node.nodeType === Node.TEXT_NODE)
-            .map((node) => node.textContent),
-          attributes: Array.from(element.attributes)
-            .map(({ name, value }) => [
-              name,
-              name === "src" && value.startsWith(`${exportOrigin}/`)
-                ? value.slice(exportOrigin.length)
-                : value,
-            ] as const)
-            .sort(([left], [right]) => left.localeCompare(right)),
-          geometry: [
-            Math.round((rect.x - rootRect.x) * 100) / 100,
-            Math.round((rect.y - rootRect.y) * 100) / 100,
-            Math.round(rect.width * 100) / 100,
-            Math.round(rect.height * 100) / 100,
-          ],
-          styles: styleProperties.map((property) => [
-            property,
-            property === "font-family" && /inter/i.test(fontFamily) ? "Inter" : computed.getPropertyValue(property),
-          ]),
-        }
-      }),
-    }
+    return Array.from(root.querySelectorAll("*")).map((element) => ({
+      tag: element.tagName,
+      text: Array.from(element.childNodes)
+        .filter((node) => node.nodeType === Node.TEXT_NODE)
+        .map((node) => node.textContent),
+      attributes: Array.from(element.attributes)
+        .map(({ name, value }) => [
+          name,
+          name === "src" && value.startsWith(`${exportOrigin}/`)
+            ? value.slice(exportOrigin.length)
+            : value,
+        ] as const)
+        .sort(([left], [right]) => left.localeCompare(right)),
+    }))
   }, exportOrigin)
 }
 
-test("all bundled templates render like standalone HTML at desktop and mobile sizes", async ({ page }) => {
+test("standalone HTML exports page contents without the page frame", async ({ page }) => {
   test.setTimeout(600_000)
   const localReactModules = await createLocalReactModules()
   const server = createServer((request, response) => {
@@ -386,14 +356,18 @@ test("all bundled templates render like standalone HTML at desktop and mobile si
         await page.goto(`${appOrigin}/try?page-template=${encodeURIComponent(template.id)}&mode=preview`)
         await expect(page.locator("#page-title")).toHaveValue(template.content.pages[0].attributes.title)
         await page.evaluate(() => document.fonts.ready)
-        await expect(page.locator("main > section")).toBeVisible()
+        await expect(page.locator("main > #page-preview-viewport")).toBeVisible()
 
         if (!localInterStyles) {
           localInterStyles = await getLocalInterStyles(page, exportOrigin)
           expect(localInterStyles).toContain("@font-face")
         }
 
-        const preview = await readPreviewSnapshot(page, "main > section", exportOrigin)
+        const preview = await readPageContentSnapshot(
+          page,
+          "#page-preview-viewport [data-page-viewport-surface] > section > div",
+          exportOrigin,
+        )
         const exportedHtml = serializeAppStateAsHtml(template.content.pages, {
           assetBaseUrl: exportOrigin,
         })
@@ -401,23 +375,26 @@ test("all bundled templates render like standalone HTML at desktop and mobile si
         expect(response?.status(), `${template.id} ${viewport.name} export`).toBe(200)
         expect(await response?.text()).toBe(exportedHtml)
         await page.evaluate(() => document.fonts.ready)
-        await expect(page.locator("#livepage-root > section")).toBeVisible()
+        await expect(page.locator("#livepage-root")).toBeVisible()
+        await expect(page.locator("#livepage-root #page-preview-viewport")).toHaveCount(0)
 
-        const standalone = await readPreviewSnapshot(page, "#livepage-root > section", exportOrigin)
-        expect(standalone.rootWidth, `${template.id} ${viewport.name} root width`)
-          .toBeCloseTo(preview.rootWidth, 1)
-        expect(standalone.elements.length, `${template.id} ${viewport.name} element count`)
-          .toBe(preview.elements.length)
-        standalone.elements.forEach((element, index) => {
-          const { geometry, ...details } = element
-          const { geometry: expectedGeometry, ...expectedDetails } = preview.elements[index]
-          expect(details, `${template.id} ${viewport.name} DOM/style at node ${index}`)
-            .toEqual(expectedDetails)
-          geometry.forEach((coordinate, coordinateIndex) => {
-            expect(coordinate, `${template.id} ${viewport.name} geometry at node ${index}, coordinate ${coordinateIndex}`)
-              .toBeCloseTo(expectedGeometry[coordinateIndex], 1)
-          })
-        })
+        if (template.id === "farm-logistics-landing-page") {
+          const pageSurface = page.locator("#livepage-root > section > div")
+          const pageSurfaceBox = await pageSurface.boundingBox()
+          const farmShell = await page.locator("#farm-shell").boundingBox()
+          const pageBackground = await pageSurface.evaluate((element) =>
+            getComputedStyle(element).backgroundColor,
+          )
+          expect(pageSurfaceBox?.x, `${viewport.name} page surface left edge`).toBe(0)
+          expect(pageSurfaceBox?.width, `${viewport.name} page surface width`).toBe(viewport.width)
+          expect(pageBackground, `${viewport.name} farm page background`).toBe("rgb(244, 241, 232)")
+          expect(farmShell?.x, `${viewport.name} farm shell left edge`).toBe(0)
+          expect(farmShell?.width, `${viewport.name} farm shell width`).toBe(viewport.width)
+        }
+
+        const standalone = await readPageContentSnapshot(page, "#livepage-root > section > div", exportOrigin)
+        expect(standalone, `${template.id} ${viewport.name} page content`)
+          .toEqual(preview)
       }
     }
     expect(blockedExternalRequests).toEqual([])

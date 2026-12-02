@@ -29,6 +29,7 @@ createRoot(root).render(
           pageBuilderMode="preview"
           selectedComponentId=""
           selectedComponentAncestors={[]}
+          isStandaloneHtmlExport={true}
         />
       </DataSourceErrorBoundary>
     ))}
