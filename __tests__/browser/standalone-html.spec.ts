@@ -356,14 +356,18 @@ test("standalone HTML exports page contents without the page frame", async ({ pa
         await page.goto(`${appOrigin}/try?page-template=${encodeURIComponent(template.id)}&mode=preview`)
         await expect(page.locator("#page-title")).toHaveValue(template.content.pages[0].attributes.title)
         await page.evaluate(() => document.fonts.ready)
-        await expect(page.locator("main > section")).toBeVisible()
+        await expect(page.locator("main > #page-preview-viewport")).toBeVisible()
 
         if (!localInterStyles) {
           localInterStyles = await getLocalInterStyles(page, exportOrigin)
           expect(localInterStyles).toContain("@font-face")
         }
 
-        const preview = await readPageContentSnapshot(page, "main > section > div", exportOrigin)
+        const preview = await readPageContentSnapshot(
+          page,
+          "#page-preview-viewport [data-page-viewport-surface] > section > div",
+          exportOrigin,
+        )
         const exportedHtml = serializeAppStateAsHtml(template.content.pages, {
           assetBaseUrl: exportOrigin,
         })
@@ -372,6 +376,7 @@ test("standalone HTML exports page contents without the page frame", async ({ pa
         expect(await response?.text()).toBe(exportedHtml)
         await page.evaluate(() => document.fonts.ready)
         await expect(page.locator("#livepage-root")).toBeVisible()
+        await expect(page.locator("#livepage-root #page-preview-viewport")).toHaveCount(0)
 
         if (template.id === "farm-logistics-landing-page") {
           const pageSurface = page.locator("#livepage-root > section > div")

@@ -84,7 +84,7 @@ function PreviewModeComponent(props: ViewModeProps) {
 
 	return (
 		<section
-			className={isStandaloneHtmlExport ? "w-full" : "flex-1 bg-muted overflow-y-visible relative"}
+			className={isStandaloneHtmlExport ? "w-full" : "flex-1 flex flex-col min-h-0 w-full"}
 			id={attributes.id}
 			{...accessibilityAttrs}
 		>
@@ -92,7 +92,7 @@ function PreviewModeComponent(props: ViewModeProps) {
 				className={cn(
 					isStandaloneHtmlExport
 						? "bg-card min-h-screen w-full"
-						: "bg-card min-h-[800px] w-full md:w-[90%] mx-auto shadow-sm border border-border rounded-md mt-8",
+						: "flex-1 bg-card w-full shadow-sm border border-border rounded-md",
 					customClasses,
 					childClassName,
 				)}
@@ -155,9 +155,9 @@ function EditModeComponent(props: EditModeProps) {
 	}
 
 	return (
-		<section className="flex-1 bg-muted overflow-y-visible relative" id={attributes.id} {...accessibilityAttrs}>
+		<section className="flex-1 flex flex-col min-h-0 w-full" id={attributes.id} {...accessibilityAttrs}>
 			<div
-				className={cn("bg-card min-h-[800px] w-full md:w-[90%] mx-auto shadow-sm border border-border rounded-md mt-8", customClasses, childClassName)}
+				className={cn("flex-1 bg-card w-full shadow-sm border border-border rounded-md", customClasses, childClassName)}
 				onClick={() => setSelectedComponent("")}
 				onMouseMove={onMouseMove}
 				onMouseLeave={onMouseLeave}

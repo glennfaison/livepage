@@ -15,6 +15,8 @@ import {
   Toolbar,
   useComponentOperations,
   useHistoryOperations,
+  PageViewport,
+  type PageViewportDimensions,
   usePageOperations,
 } from "@/client/features/page-builder"
 import {
@@ -263,6 +265,22 @@ export default function BuilderPage() {
   const baseDeviceHeight = previewDevice === "tablet" ? 1024 : previewDevice === "mobile" ? 812 : undefined
   const deviceWidth = previewOrientation === "landscape" ? baseDeviceHeight : baseDeviceWidth
   const deviceHeight = previewOrientation === "landscape" ? baseDeviceWidth : baseDeviceHeight
+  const viewportDimensions: PageViewportDimensions | undefined =
+    pageBuilderMode === "preview" &&
+    previewDevice !== "desktop" &&
+    iframeSrc &&
+    deviceWidth !== undefined &&
+    deviceHeight !== undefined
+      ? {
+          width: deviceWidth,
+          height: Math.min(deviceHeight, 720),
+          maxWidth: "100%",
+          aspectRatio: `${deviceWidth} / ${deviceHeight}`,
+        }
+      : undefined
+  const deviceLabel = viewportDimensions
+    ? previewDevice === "tablet" ? "768px" : "375px"
+    : undefined
   const canUndo = state.currentHistoryIndex > 0
   const canRedo = state.currentHistoryIndex < state.history.length - 1
 
@@ -566,44 +584,28 @@ export default function BuilderPage() {
             </div>
           </div>
 
-          <PageBuilderErrorBoundary>
-            {pageBuilderMode === "preview" && previewDevice !== "desktop" && iframeSrc ? (
-              <div
-                id="page-preview-viewport"
-                className="flex-1 flex items-start justify-center overflow-auto bg-muted/30 p-4"
-              >
-                <div
-                  className="relative bg-background border shadow-xl rounded-lg overflow-hidden"
-                  style={{
-                    width: deviceWidth,
-                    height: deviceHeight ? Math.min(deviceHeight, 720) : "calc(100dvh - 12rem)",
-                    maxWidth: "100%",
-                    aspectRatio: deviceWidth && deviceHeight ? `${deviceWidth} / ${deviceHeight}` : undefined,
-                  }}
-                >
-                  <iframe
-                    id="page-preview-frame"
-                    src={iframeSrc}
-                    title={`${previewDevice} preview`}
-                    className="w-full h-full border-0"
-                    sandbox="allow-scripts allow-same-origin"
-                  />
-                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs text-muted-foreground bg-background/80 px-2 py-0.5 rounded">
-                    {previewDevice === "tablet" ? "768px" : "375px"}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <DragDropProvider moveComponent={componentOperations.moveComponent ?? (() => {})}>
-                <CanvasRenderer
-                  component={currentPage}
-                  pageBuilderMode={pageBuilderMode}
-                  selectedComponentId={state.selectedComponentId}
-                  selectedComponentAncestors={state.selectedComponentAncestors}
+          <PageViewport dimensions={viewportDimensions} deviceLabel={deviceLabel}>
+            <PageBuilderErrorBoundary>
+              {viewportDimensions && iframeSrc ? (
+                <iframe
+                  id="page-preview-frame"
+                  src={iframeSrc}
+                  title={`${previewDevice} preview`}
+                  className="w-full h-full border-0"
+                  sandbox="allow-scripts allow-same-origin"
                 />
-              </DragDropProvider>
-            )}
-          </PageBuilderErrorBoundary>
+              ) : (
+                <DragDropProvider moveComponent={componentOperations.moveComponent ?? (() => {})}>
+                  <CanvasRenderer
+                    component={currentPage}
+                    pageBuilderMode={pageBuilderMode}
+                    selectedComponentId={state.selectedComponentId}
+                    selectedComponentAncestors={state.selectedComponentAncestors}
+                  />
+                </DragDropProvider>
+              )}
+            </PageBuilderErrorBoundary>
+          </PageViewport>
         </main>
 
         <Toolbar

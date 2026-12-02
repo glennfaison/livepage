@@ -74,23 +74,32 @@ describe("page-component", () => {
   })
 
   describe("theme-aware surfaces (issue #138)", () => {
-    it("uses semantic theme tokens for the canvas and card in edit mode", () => {
+    it("renders the page content full-width without editor viewport framing", () => {
+      const { container } = renderEdit(basePage())
+      const section = container.querySelector("section")
+      const surface = section?.querySelector(":scope > div")
+
+      expect(section?.className).toContain("w-full")
+      expect(section?.className).toContain("flex-col")
+      expect(surface?.className).toContain("w-full")
+      expect(surface?.className).not.toMatch(/md:w-\[90%\]|mx-auto|mt-8/)
+    })
+
+    it("uses a full-width page surface in edit mode", () => {
       const { container } = renderEdit(basePage())
 
       const section = container.querySelector("section")
       expect(section).toBeTruthy()
-      expect(section!.className).toContain("bg-muted")
-      expect(section!.className).not.toMatch(/bg-gray-50|bg-white/)
+      expect(section!.className).toContain("w-full")
+      expect(section!.className).toContain("flex-col")
 
-      // The page card is the direct child div of the section
       const card = section!.querySelector(":scope > div")
       expect(card).toBeTruthy()
       expect(card!.className).toContain("bg-card")
       expect(card!.className).toContain("border-border")
-      expect(card!.className).toContain("md:w-[90%]")
-      expect(card!.className).toContain("mx-auto")
       expect(card!.className).toContain("shadow-sm")
-      expect(card!.className).toContain("mt-8")
+      expect(card!.className).toContain("w-full")
+      expect(card!.className).not.toMatch(/md:w-\[90%\]|mx-auto|mt-8/)
       expect(card!.className).not.toMatch(/bg-white|bg-gray-/)
     })
 
@@ -124,7 +133,7 @@ describe("page-component", () => {
       expect(surface?.className).not.toMatch(/md:w-\[90%\]|mx-auto|shadow-sm|border-border|rounded-md|mt-8/)
     })
 
-    it("uses semantic theme tokens for the canvas and card in preview mode", () => {
+    it("uses a full-width page surface in preview mode", () => {
       const qc = new QueryClient()
       const { container } = render(
         <QueryClientProvider client={qc}>
@@ -139,8 +148,8 @@ describe("page-component", () => {
 
       const section = container.querySelector("section")
       expect(section).toBeTruthy()
-      expect(section!.className).toContain("bg-muted")
-      expect(section!.className).not.toMatch(/bg-gray-50|bg-white/)
+      expect(section!.className).toContain("w-full")
+      expect(section!.className).toContain("flex-col")
 
       const card = section!.querySelector(":scope > div")
       expect(card).toBeTruthy()
