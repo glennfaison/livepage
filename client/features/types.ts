@@ -227,6 +227,7 @@ export type EditModeProps = Readonly<Omit<Props, "pageBuilderMode"> & {
 
 export type ViewModeProps = Readonly<Omit<Props, "pageBuilderMode"> & {
   pageBuilderMode: Extract<PageBuilderMode, "preview">
+  isStandaloneHtmlExport?: boolean
 }>
 
 export type ComponentCategory = "Layout" | "Typography" | "Media" | "Data" | "Feedback" | "Navigation" | "Other"

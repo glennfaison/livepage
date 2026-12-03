@@ -11,9 +11,12 @@ import { cn } from "@/client/lib/utils"
 import {
   CanvasRenderer,
   ComponentOperationsContext,
+  PageSwitcher,
   Toolbar,
   useComponentOperations,
   useHistoryOperations,
+  PageViewport,
+  type PageViewportDimensions,
   usePageOperations,
 } from "@/client/features/page-builder"
 import {
@@ -262,6 +265,22 @@ export default function BuilderPage() {
   const baseDeviceHeight = previewDevice === "tablet" ? 1024 : previewDevice === "mobile" ? 812 : undefined
   const deviceWidth = previewOrientation === "landscape" ? baseDeviceHeight : baseDeviceWidth
   const deviceHeight = previewOrientation === "landscape" ? baseDeviceWidth : baseDeviceHeight
+  const viewportDimensions: PageViewportDimensions | undefined =
+    pageBuilderMode === "preview" &&
+    previewDevice !== "desktop" &&
+    iframeSrc &&
+    deviceWidth !== undefined &&
+    deviceHeight !== undefined
+      ? {
+          width: deviceWidth,
+          height: Math.min(deviceHeight, 720),
+          maxWidth: "100%",
+          aspectRatio: `${deviceWidth} / ${deviceHeight}`,
+        }
+      : undefined
+  const deviceLabel = viewportDimensions
+    ? previewDevice === "tablet" ? "768px" : "375px"
+    : undefined
   const canUndo = state.currentHistoryIndex > 0
   const canRedo = state.currentHistoryIndex < state.history.length - 1
 
@@ -531,17 +550,28 @@ export default function BuilderPage() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Editing page</p>
-                  <Input
-                    key={currentPage?.attributes.id}
-                    value={pageTitleDraft.value}
-                    onChange={(e) => pageTitleDraft.changeDraft(e.target.value)}
-                    onKeyDown={pageTitleDraft.handleKeyDown}
-                    onBlur={pageTitleDraft.handleBlur}
-                    aria-label="Page title"
-                    className="h-8 w-full min-w-0 max-w-full border-0 bg-transparent px-0 text-lg font-semibold shadow-none focus-visible:ring-0 sm:max-w-sm"
-                    id="page-title"
-                    placeholder="Page Title"
-                  />
+                  {pageBuilderMode === "edit" ? (
+                    <PageSwitcher
+                      key={currentPage?.attributes.id}
+                      componentTree={state.componentTree}
+                      activePageId={currentPage?.attributes.id}
+                      dispatch={dispatch}
+                      pageTitle={currentPage?.attributes.title ?? ""}
+                      onPageTitleChange={commitPageTitle}
+                    />
+                  ) : (
+                    <Input
+                      key={currentPage?.attributes.id}
+                      value={pageTitleDraft.value}
+                      onChange={(e) => pageTitleDraft.changeDraft(e.target.value)}
+                      onKeyDown={pageTitleDraft.handleKeyDown}
+                      onBlur={pageTitleDraft.handleBlur}
+                      aria-label="Page title"
+                      className="h-8 w-full min-w-0 max-w-full border-0 bg-transparent px-0 text-lg font-semibold shadow-none focus-visible:ring-0 sm:max-w-sm"
+                      id="page-title"
+                      placeholder="Page Title"
+                    />
+                  )}
                 </div>
               </div>
               <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -554,40 +584,28 @@ export default function BuilderPage() {
             </div>
           </div>
 
-          <PageBuilderErrorBoundary>
-            {pageBuilderMode === "preview" && previewDevice !== "desktop" && iframeSrc ? (
-              <div className="flex-1 flex items-start justify-center overflow-auto bg-muted/30 p-4">
-                <div
-                  className="relative bg-background border shadow-xl rounded-lg overflow-hidden"
-                  style={{
-                    width: deviceWidth,
-                    height: deviceHeight ? Math.min(deviceHeight, 720) : "calc(100dvh - 12rem)",
-                    maxWidth: "100%",
-                    aspectRatio: deviceWidth && deviceHeight ? `${deviceWidth} / ${deviceHeight}` : undefined,
-                  }}
-                >
-                  <iframe
-                    src={iframeSrc}
-                    title={`${previewDevice} preview`}
-                    className="w-full h-full border-0"
-                    sandbox="allow-scripts allow-same-origin"
-                  />
-                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs text-muted-foreground bg-background/80 px-2 py-0.5 rounded">
-                    {previewDevice === "tablet" ? "768px" : "375px"}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <DragDropProvider moveComponent={componentOperations.moveComponent ?? (() => {})}>
-                <CanvasRenderer
-                  component={currentPage}
-                  pageBuilderMode={pageBuilderMode}
-                  selectedComponentId={state.selectedComponentId}
-                  selectedComponentAncestors={state.selectedComponentAncestors}
+          <PageViewport dimensions={viewportDimensions} deviceLabel={deviceLabel}>
+            <PageBuilderErrorBoundary>
+              {viewportDimensions && iframeSrc ? (
+                <iframe
+                  id="page-preview-frame"
+                  src={iframeSrc}
+                  title={`${previewDevice} preview`}
+                  className="w-full h-full border-0"
+                  sandbox="allow-scripts allow-same-origin"
                 />
-              </DragDropProvider>
-            )}
-          </PageBuilderErrorBoundary>
+              ) : (
+                <DragDropProvider moveComponent={componentOperations.moveComponent ?? (() => {})}>
+                  <CanvasRenderer
+                    component={currentPage}
+                    pageBuilderMode={pageBuilderMode}
+                    selectedComponentId={state.selectedComponentId}
+                    selectedComponentAncestors={state.selectedComponentAncestors}
+                  />
+                </DragDropProvider>
+              )}
+            </PageBuilderErrorBoundary>
+          </PageViewport>
         </main>
 
         <Toolbar
