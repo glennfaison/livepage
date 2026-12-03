@@ -1,4 +1,3 @@
-import "@/client/features/design-components/registry" // side-effect: populate componentMetadataByTag before template validation
 import { cvResumePersonalTemplate } from "@/client/features/page-templates/definitions/cv-resume-personal"
 import { cvResumeEngineerDarkTemplate, cvResumeEngineerLightTemplate } from "@/client/features/page-templates/definitions/cv-resume-engineer"
 import { portfolioPersonalSiteTemplate } from "@/client/features/page-templates/definitions/portfolio-personal-site"

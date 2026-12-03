@@ -510,7 +510,7 @@ describe("REPLACE_COMPONENT with component templates", () => {
       tag: "no-children",
       name: "No Children",
       acceptsChildren: false,
-      category: "layout",
+      category: "Layout",
       icon: "box",
     })
 
@@ -552,4 +552,49 @@ describe("REPLACE_COMPONENT with component templates", () => {
     // Paste still occurs as a sibling under the page
     const pageChildren = (result.componentTree[0] as any).children
     expect(pageChildren.some((c: any) => String(c.attributes.id).includes("-paste-"))).toBe(true)
+  })
+
+  it("rejects pasting when child metadata is unavailable (fail closed)", () => {
+    registerComponent({
+      tag: "accepts-children",
+      name: "Accepts Children",
+      acceptsChildren: true,
+      category: "Layout",
+      icon: "box",
+    })
+
+    const stateWithParent: AppState = {
+      ...initialState,
+      componentTree: [
+        {
+          tag: "page",
+          attributes: { id: "page-1", title: "Page" },
+          children: [
+            {
+              tag: "accepts-children",
+              attributes: { id: "accepting-parent" },
+              children: [],
+            },
+          ],
+        },
+      ],
+      selectedComponentId: "accepting-parent",
+    }
+
+    const result = appReducer(stateWithParent, {
+      type: "PASTE_COMPONENT",
+      payload: {
+        copied: {
+          tag: "unregistered-child",
+          attributes: { id: "copied-unknown" },
+          children: [],
+        },
+        selectedId: "accepting-parent",
+      },
+    })
+
+    const parent = (result.componentTree[0] as any).children.find(
+      (child: any) => child.attributes.id === "accepting-parent",
+    )
+    expect(parent.children).toHaveLength(0)
   })

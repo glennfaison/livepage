@@ -214,7 +214,8 @@ export function appReducer(state: AppState, action: AppAction): AppState {
           if (!parentMeta?.acceptsChildren) return false
           if (parentMeta.allowedChildTags && !parentMeta.allowedChildTags.includes(childTag)) return false
           const childMeta = componentMetadataByTag[childTag]
-          if (childMeta?.allowedParentTags && !childMeta.allowedParentTags.includes(parentTag)) return false
+          if (!childMeta) return false
+          if (childMeta.allowedParentTags && !childMeta.allowedParentTags.includes(parentTag)) return false
           return true
         } catch {
           // Fail closed: if metadata is unavailable, do not allow the paste.
