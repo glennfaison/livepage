@@ -16,6 +16,10 @@ _Avoid_: Component instance, element
 A registered page-builder component with metadata, default content, settings fields, and separate edit-mode and preview-mode renderers.
 _Avoid_: Widget, block
 
+**Page viewport**:
+The editor-owned area that sizes the editable page and preview for the available workspace or selected device. It contains canvas controls in edit mode, is not part of standalone HTML exports, and is implemented by `PageViewport`.
+_Avoid_: Page surface
+
 **Page template**:
 **Page template**:
 A versioned, whole-page starting point registered in the page-template catalog. It ships catalog metadata, an `AppNode` tree for `content.pages`, and optional data-mapping fields.
@@ -110,6 +114,7 @@ _Avoid_: Auto-design, agent loop
 - The **App-state API** operates on **App state**
 - **App state** is represented as a tree of **App nodes**
 - **Design components** are created from registered component metadata and stored as **App nodes**
+- The **Page viewport** frames the editor's page surface, but is not part of a **Standalone HTML export**
 - **Serializers** read from or write to **App state**
 - **Placeholders** are resolved inside component strings before rendering
 - A **Standalone HTML export** contains serialized **App nodes** and resolves **Data sources** when opened
