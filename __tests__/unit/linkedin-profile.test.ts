@@ -143,7 +143,7 @@ describe("LinkedIn OAuth routes", () => {
     expect(await response.text()).not.toContain("private-token-error")
   })
 
-  it("rejects cross-origin profile reads and disconnect requests", async () => {
+  it("rejects cross-origin profile reads and disconnect requests with aligned 403 headers", async () => {
     const profileResponse = await profileGet(new NextRequest("http://localhost:3000/api/linkedin-profile/profile", {
       headers: {
         origin: "https://evil.example",
@@ -151,12 +151,58 @@ describe("LinkedIn OAuth routes", () => {
       },
     }))
     expect(profileResponse.status).toBe(403)
+    expect(profileResponse.headers.get("cache-control")).toBe("no-store")
+    expect(await profileResponse.json()).toEqual({ error: "Invalid request origin" })
 
     const disconnectResponse = disconnectPost(new NextRequest("http://localhost:3000/api/linkedin-profile/disconnect", {
       method: "POST",
       headers: { origin: "https://evil.example" },
     }))
     expect(disconnectResponse.status).toBe(403)
+    expect(disconnectResponse.headers.get("cache-control")).toBe("no-store")
+    expect(await disconnectResponse.json()).toEqual({ error: "Invalid request origin" })
+  })
+
+  it("rejects malformed Origin or Referer with 403 and no-store", async () => {
+    const profileResponse = await profileGet(new NextRequest("http://localhost:3000/api/linkedin-profile/profile", {
+      headers: { origin: "not a valid url" },
+    }))
+    expect(profileResponse.status).toBe(403)
+    expect(profileResponse.headers.get("cache-control")).toBe("no-store")
+
+    const disconnectResponse = disconnectPost(new NextRequest("http://localhost:3000/api/linkedin-profile/disconnect", {
+      method: "POST",
+      headers: { referer: "://bad" },
+    }))
+    expect(disconnectResponse.status).toBe(403)
+    expect(disconnectResponse.headers.get("cache-control")).toBe("no-store")
+  })
+
+  it("allows requests with missing Origin and Referer (current policy)", async () => {
+    // Missing headers are allowed through by the guard; further logic may still reject.
+    // For profile without cookie it returns 401; for disconnect it returns 204.
+    const profileResponse = await profileGet(new NextRequest("http://localhost:3000/api/linkedin-profile/profile"))
+    expect(profileResponse.status).toBe(401)
+    expect(profileResponse.headers.get("cache-control")).toBe("no-store")
+
+    const disconnectResponse = disconnectPost(new NextRequest("http://localhost:3000/api/linkedin-profile/disconnect", {
+      method: "POST",
+    }))
+    expect(disconnectResponse.status).toBe(204)
+  })
+
+  it("allows same-origin requests through the guard", async () => {
+    const profileResponse = await profileGet(new NextRequest("http://localhost:3000/api/linkedin-profile/profile", {
+      headers: { origin: "http://localhost:3000" },
+    }))
+    // Guard allows; then no cookie so 401
+    expect(profileResponse.status).toBe(401)
+
+    const disconnectResponse = disconnectPost(new NextRequest("http://localhost:3000/api/linkedin-profile/disconnect", {
+      method: "POST",
+      headers: { origin: "http://localhost:3000" },
+    }))
+    expect(disconnectResponse.status).toBe(204)
   })
 })
 
