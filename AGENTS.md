@@ -63,7 +63,7 @@ with a `key=value` pair on a line of its own; leaving it out keeps the default.
 - `build_cmd`: npm run build
 - `git_hooks_path`: scripts/git-hooks
 - `repo_guidance`: AGENTS.md
-- `trusted_authors`: kilo-code-bot[bot]
+- `trusted_authors`: glennfaison, faihundred, claude, copilot, kilo, kilo-code-bot[bot]
 - `max_depth`: 1
 
 `trusted_authors` is a comma-separated list of exact logins, written as the API
