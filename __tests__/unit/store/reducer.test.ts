@@ -508,10 +508,16 @@ describe("REPLACE_COMPONENT with component templates", () => {
     // Register a parent that does not accept children so the guard fails closed.
     registerComponent({
       tag: "no-children",
-      name: "No Children",
       acceptsChildren: false,
+      label: "No Children",
       category: "Layout",
-      icon: "box",
+      description: "",
+      keywords: [],
+      Icon: null,
+      defaultChildren: [],
+      attributes: [],
+      PreviewModeComponent: () => null,
+      EditModeComponent: () => null,
     })
 
     const pageId = "page-1"
@@ -557,10 +563,16 @@ describe("REPLACE_COMPONENT with component templates", () => {
   it("rejects pasting when child metadata is unavailable (fail closed)", () => {
     registerComponent({
       tag: "accepts-children",
-      name: "Accepts Children",
       acceptsChildren: true,
+      label: "Accepts Children",
       category: "Layout",
-      icon: "box",
+      description: "",
+      keywords: [],
+      Icon: null,
+      defaultChildren: [],
+      attributes: [],
+      PreviewModeComponent: () => null,
+      EditModeComponent: () => null,
     })
 
     const stateWithParent: AppState = {
