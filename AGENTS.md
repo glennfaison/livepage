@@ -22,7 +22,9 @@ Do not bypass them with `--no-verify`. A failing hook is the signal to fix the c
 Start with one of these entry skills; do not preload every skill in the repo:
 
 - [`/ask-matt`](./.agents/skills/ask-matt/SKILL.md) routes engineering work:
-  planning, grilling, implementation, diagnosis, architecture, and review.
+  planning, grilling, implementation, diagnosis, architecture, and review. Its
+  source package is vendored at
+  [`.agents/skills/matt-pocock-skills/`](./.agents/skills/matt-pocock-skills/).
 - [`/pipeline-guide`](./.agents/skills/pipeline-guide/SKILL.md) routes GitHub
   issue and pull-request workflow work. Its source package is vendored at
   [`.agents/skills/github-agent-workflow/`](./.agents/skills/github-agent-workflow/).
@@ -38,10 +40,10 @@ Other repository-specific skills remain directly available:
 
 The skills CLI lockfile installs only the two entry skills. Restore them with
 `npx skills@latest install`; do not install every skill from either package.
-The GitHub workflow package is vendored at the commit recorded in [ADR 0012](./.agents/docs/adr/0012-agent-skills-via-npx-skills.md).
-Refresh it as a package, and refresh only `pipeline-guide` through the skills
-CLI. Never edit installed or vendored skills in this repository; change them
-upstream and update the install or vendor snapshot.
+Both source packages are vendored at the commits recorded in [ADR 0012](./.agents/docs/adr/0012-agent-skills-via-npx-skills.md).
+Refresh each package as a whole, and refresh only its corresponding entry skill
+through the skills CLI. Never edit installed or vendored skills in this
+repository; change them upstream and update the install or vendor snapshot.
 
 ## GitHub workflow
 
