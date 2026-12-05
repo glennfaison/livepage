@@ -1,0 +1,46 @@
+{
+  "name": "github-agent-workflow",
+  "version": "1.11.3",
+  "description": "Agent skills that run a GitHub repository's issue-to-merge pipeline unattended: explore, triage, implement, shepherd through CI, review and merge. Each step is a group skill that selects work and an item skill that does it.",
+  "author": {
+    "name": "Glenn Faison"
+  },
+  "license": "MIT",
+  "keywords": [
+    "github",
+    "agents",
+    "workflow",
+    "triage",
+    "automation",
+    "issues",
+    "pull-requests"
+  ],
+  "dependencies": [
+    {
+      "name": "mattpocock-skills",
+      "marketplace": "claude-plugins-official",
+      "version": "1.3.0"
+    }
+  ],
+  "skills": [
+    "./skills/meta/agent-workflow-protocol",
+    "./skills/meta/pipeline-guide",
+    "./skills/meta/runner-prompts",
+    "./skills/meta/setup-github-agent-workflow",
+    "./skills/pipeline/explore-github-repo",
+    "./skills/pipeline/file-github-issues",
+    "./skills/pipeline/implement-github-issue",
+    "./skills/pipeline/implement-github-issues",
+    "./skills/pipeline/reconcile-github-issues",
+    "./skills/pipeline/review-github-pr",
+    "./skills/pipeline/review-github-prs",
+    "./skills/pipeline/shepherd-github-pr",
+    "./skills/pipeline/shepherd-github-prs",
+    "./skills/pipeline/triage-github-issue",
+    "./skills/pipeline/triage-github-issues",
+    "./skills/utility/grill-via-github-comments",
+    "./skills/utility/merge-safety",
+    "./skills/utility/retrospective",
+    "./skills/utility/unattended-triage"
+  ]
+}

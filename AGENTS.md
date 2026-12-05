@@ -19,71 +19,35 @@ Do not bypass them with `--no-verify`. A failing hook is the signal to fix the c
 
 ## Skills
 
-All skills live in [`.agents/skills/`](./.agents/skills/). Skills from other
-repositories are installed with the skills CLI and committed in
-`.agents/skills/`, with `skills-lock.json`
-([ADR 0012](./.agents/docs/adr/0012-agent-skills-via-npx-skills.md)). Nothing
-needs installing at session start.
+Start with one of these entry skills; do not preload every skill in the repo:
 
-Some skills here are this repository's own, not installed: they live in
-`.agents/skills/` as tracked files and are never overwritten by a skill refresh
-(the refresh only touches the folders it installs, and `skills-lock.json`
-records which those are). `ask-glenn`, `livepage-code-review` and the template
-skills are examples. A change to one of those is a change to this repository.
+- [`/ask-matt`](./.agents/skills/ask-matt/SKILL.md) routes engineering work:
+  planning, grilling, implementation, diagnosis, architecture, and review.
+- [`/pipeline-guide`](./.agents/skills/pipeline-guide/SKILL.md) routes GitHub
+  issue and pull-request workflow work. Its source package is vendored at
+  [`.agents/skills/github-agent-workflow/`](./.agents/skills/github-agent-workflow/).
 
-To install or refresh them, run the commands below and commit the changed
-folders and `skills-lock.json`. We simply NEVER edit installed skills: a change
-to one goes in its source repository, and a refresh re-installs it here. Do not
-commit `.grok/`.
+Other repository-specific skills remain directly available:
 
-```bash
-npx skills@latest add glennfaison/github-agent-workflow --skill '*' -y --copy
-npx skills@latest add fallow-rs/fallow-skills --skill '*' -y --copy
-npx skills@latest add mattpocock/skills --skill ask-matt --skill code-review --skill codebase-design --skill diagnosing-bugs --skill domain-modeling --skill grill-with-docs --skill implement --skill implement-spec --skill improve-codebase-architecture --skill pr --skill prototype --skill research --skill retro --skill setup-matt-pocock-skills --skill tdd --skill to-spec --skill to-tickets --skill triage --skill wayfinder --skill wizard -y --copy
-```
+- [`component-template-authoring`](./.agents/skills/component-template-authoring/SKILL.md)
+- [`livepage-code-review`](./.agents/skills/livepage-code-review/SKILL.md)
+- [`page-template-authoring`](./.agents/skills/page-template-authoring/SKILL.md)
+- [`page-template-design-review`](./.agents/skills/page-template-design-review/SKILL.md)
+- [`typesafe-ai`](./.agents/skills/typesafe-ai/SKILL.md)
+- [`zip-branch-import`](./.agents/skills/zip-branch-import/SKILL.md)
+
+The skills CLI lockfile installs only the two entry skills. Restore them with
+`npx skills@latest install`; do not install every skill from either package.
+The GitHub workflow package is vendored at the commit recorded in [ADR 0012](./.agents/docs/adr/0012-agent-skills-via-npx-skills.md).
+Refresh it as a package, and refresh only `pipeline-guide` through the skills
+CLI. Never edit installed or vendored skills in this repository; change them
+upstream and update the install or vendor snapshot.
 
 ## GitHub workflow
 
-The `glennfaison/github-agent-workflow` skills drive issues and PRs through a
-five-step pipeline. Start with `/pipeline-guide`, which lists every skill and
-when to use it. Each step has a group skill (picks the work) and an item skill
-(does the work on one issue or PR):
-
-1. Exploring: `explore-github-repo` (group), `file-github-issues` (item)
-2. Triaging: `triage-github-issues` (group), `triage-github-issue` (item)
-3. Implementing: `implement-github-issues` (group), `implement-github-issue` (item)
-4. Shepherding: `shepherd-github-prs` (group), `shepherd-github-pr` (item)
-5. Reviewing: `review-github-prs` (group), `review-github-pr` (item)
-
-`reconcile-github-issues` is a sweep within Triaging, not a separate pipeline
-step. It brings issue state in line with the PRs: closes issues whose PR merged,
-sends issues whose PRs were all closed unmerged to `ready-for-human`, repairs
-conflicting state labels, and clears stale lease labels. It is the only skill
-that changes an issue it has not claimed. `triage-github-issues` calls it before
-selecting work, and it can also be scheduled or run by hand on its own. It never
-closes an issue the repository says to keep open, such as one labeled
-`evergreen`.
-
-`implement-github-issue` opens a PR for a `ready-for-agent` issue. An issue that
-is too large for one PR is instead split into linked GitHub sub-issues, marked
-with an `agent:split` comment, and left open for Triaging to pick up the
-sub-issues. `max_depth` (see Settings) bounds how deep a chain of splits may go.
-`reconcile-github-issues` closes the parent once every sub-issue is closed, or
-sends it to a person if a sub-issue was closed as not planned.
-
-Reviewing has a third outcome besides merging and sending a PR back: a PR that
-runs out of review rounds, or that changes a path matched by `human_merge_paths`,
-is handed to a person. It gets the `agent:human-merge` label and a comment that
-mentions the PR's CODEOWNERS, read from the base branch. Agents never merge it.
-The label is created by the label setup in the `agent-workflow-protocol` skill's
-`references/labels.md`, so run that setup again after refreshing the skills if
-the label is missing.
-
-Utility skills are called by the steps above and are not run on their own, with
-one exception: `retrospective` is run by hand. It reads the `agent:log` run-log
-issues and reports ranked, evidence-backed suggestions for improving the skills
-and the process. It only reads and reports. `/pipeline-guide` lists every
-utility skill.
+Use `/pipeline-guide` as the index for this package. Read the selected skill's
+contract and process before using it. Do not copy its skill catalogue or
+workflow details into this file.
 
 ### Settings
 
