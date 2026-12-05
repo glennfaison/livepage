@@ -21,7 +21,7 @@ Work through these in order. Skip items that clearly do not apply to the change.
 - [ ] Restart the **dev server** before browser testing so the browser validates the current application state.
 - [ ] For editor controls, decorators, and other positioned UI: check **real geometry after scroll and resize**. Also check client-only and portal rendering for SSR and hydration safety. Passing TypeScript is not enough.
 - [ ] When merging a module's exports into a barrel, run the narrowest relevant Jest selector. Eager circular imports can throw at runtime even when `tsc` reports no errors.
-- [ ] **UI work is not done until you have seen it in a browser.** For Templates, judge the preview-mode render (`/try?template=<id>&mode=preview`), not the code or edit mode. Follow the [template skills](../skills/template-authoring/SKILL.md).
+- [ ] **UI work is not done until you have seen it in a browser.** For Templates, judge the preview-mode render (`/try?template=<id>&mode=preview`), not the code or edit mode. Follow the [template skills](../skills/page-template-authoring/SKILL.md).
 - [ ] Optionally run `npm run verify` (lint + full Jest suite + branch-name check) as a final local gate before opening the PR.
 
 ## Finish
@@ -32,6 +32,7 @@ Work through these in order. Skip items that clearly do not apply to the change.
 - [ ] Open that pull request from a **gitflow branch** you created yourself (`feature/<topic>`, `bugfix/<topic>`, `hotfix/<topic>`, `release/<version>`, or `support/<version-line>`). See [branch names](./BRANCH-NAMES.md). A non-matching head fails CI and must not be opened.
 - [ ] **Do not** open a PR via any path that forces a non-gitflow head (for example GitHub Copilot coding agent's `copilot/…` branches, or other runners that invent `kilo/`, `cursor/`, `agent/` prefixes). Create the branch, push commits, then open the PR with that head.
 - [ ] Before calling the create-PR API, confirm the head name with `node scripts/check-branch-name.mjs --branch <name>`. Rename first if it fails.
+- [ ] Before opening a PR, run `npm run pr:prepare -- --summary "<change and reason>"` with the relevant `--lint`, `--jest`, `--playwright`, `--node-test`, `--types`, `--categories`, or `--build` checks. It runs the selected checks and renders exact results into the repository PR template; review its output and complete judgment-based checklist items. Use `--baseline-note` for verified baseline failures and `--output` to save a body for `gh pr create --body-file`.
 - [ ] Check whether the change introduces or renames entities, relationships, or domain terms. If it does, update [the glossary](./GLOSSARY.md) before finishing.
 
 ## Orchestration

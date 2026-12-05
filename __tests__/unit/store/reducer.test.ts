@@ -3,6 +3,7 @@ import { createDesignComponentInstance } from "@/client/features/design-componen
 import { appReducer, initialState } from "@/client/features/app-state"
 import type { AppState, AppAction, PersistedSession } from "@/client/features/app-state"
 import { generateId } from "@/client/lib/utils"
+import { registerComponent } from "@/client/features/design-components/registry-store"
 
 describe("App Reducer", () => {
   let state: AppState
@@ -195,12 +196,12 @@ describe("App Reducer", () => {
 
       const afterManualEntry = appReducer(afterUndo, {
         type: "ADD_TO_HISTORY",
-        payload: { action: "Applied template: Test", pageState: afterUndo.componentTree },
+        payload: { action: "Applied page template: Test", pageState: afterUndo.componentTree },
       })
 
       expect(afterManualEntry.history).toHaveLength(2)
       expect(afterManualEntry.currentHistoryIndex).toBe(1)
-      expect(afterManualEntry.history[1].action).toBe("Applied template: Test")
+      expect(afterManualEntry.history[1].action).toBe("Applied page template: Test")
     })
 
     it("still appends normally when there is no earlier undo", () => {
@@ -320,3 +321,292 @@ describe("App Reducer stale gating", () => {
     expect(cleared.stale).toBe(false)
   })
 })
+
+describe("DISCARD_CHANGES restores full baseline", () => {
+  it("resets activePage, clears selection, truncates history after template-style apply", () => {
+    // Baseline empty page
+    const baseline = appReducer(initialState, {
+      type: "ADD_TO_HISTORY",
+      payload: { action: "Page created", pageState: initialState.componentTree },
+    })
+    expect(baseline.history).toHaveLength(1)
+    expect(baseline.activePage).toBe("page-1")
+
+    // Simulate template apply: replace pages, set active page to template id, add history
+    const templatePage = {
+      tag: "page",
+      attributes: {
+        id: "farm-logistics-template-page",
+        title: "Fieldrun",
+        "custom-classes": "overflow-hidden rounded-none border-0 bg-[#f4f1e8]",
+      },
+      children: [],
+    }
+    let afterApply = appReducer(baseline, { type: "SET_PAGES", payload: [templatePage] })
+    afterApply = appReducer(afterApply, { type: "SET_ACTIVE_PAGE", payload: "farm-logistics-template-page" })
+    afterApply = appReducer(afterApply, { type: "SET_SELECTED_COMPONENT", payload: "some-child" })
+    afterApply = appReducer(afterApply, {
+      type: "ADD_TO_HISTORY",
+      payload: { action: "Applied page template", pageState: afterApply.componentTree },
+    })
+
+    expect(afterApply.activePage).toBe("farm-logistics-template-page")
+    expect(afterApply.history.length).toBeGreaterThan(1)
+    expect(afterApply.selectedComponentId).toBe("some-child")
+
+    const discarded = appReducer(afterApply, { type: "DISCARD_CHANGES" })
+
+    expect(discarded.componentTree[0].attributes.id).toBe("page-1")
+    expect(discarded.componentTree[0].attributes["custom-classes"]).toBeUndefined()
+    expect(discarded.activePage).toBe("page-1")
+    expect(discarded.selectedComponentId).toBe("")
+    expect(discarded.selectedComponentAncestors).toEqual([])
+    expect(discarded.history).toHaveLength(1)
+    expect(discarded.currentHistoryIndex).toBe(0)
+    expect(discarded.historyPreviewIndex).toBeNull()
+    expect(discarded.originalHistoryState).toBeNull()
+  })
+})
+
+describe("MOVE_COMPONENT history", () => {
+  const node = (id: string, children: any[] = []): any =>
+    ({ tag: "row", attributes: { id }, children })
+
+  it("records history when the component moves", () => {
+    const tree = [node("page", [node("A"), node("B"), node("C")])]
+    const state: AppState = { ...initialState, componentTree: tree, history: [], currentHistoryIndex: -1 }
+
+    const result = appReducer(state, {
+      type: "MOVE_COMPONENT",
+      payload: { componentId: "A", newParentId: "page", index: 2 },
+    })
+
+    expect(result.componentTree[0].children.map((c: any) => c.attributes.id)).toEqual(["B", "A", "C"])
+    expect(result.history).toHaveLength(1)
+    expect(result.history[0].action).toBe("Moved A")
+  })
+
+  it("records no history for a no-op drop onto the component's own position", () => {
+    const tree = [node("page", [node("A"), node("B"), node("C")])]
+    const state: AppState = { ...initialState, componentTree: tree, history: [], currentHistoryIndex: -1 }
+
+    // Dropping B onto the divider before itself (index 1) or after itself (index 2) is a no-op.
+    const before = appReducer(state, {
+      type: "MOVE_COMPONENT",
+      payload: { componentId: "B", newParentId: "page", index: 1 },
+    })
+    const after = appReducer(state, {
+      type: "MOVE_COMPONENT",
+      payload: { componentId: "B", newParentId: "page", index: 2 },
+    })
+
+    expect(before.history).toHaveLength(0)
+    expect(after.history).toHaveLength(0)
+    expect(before.componentTree).toEqual(tree)
+    expect(after.componentTree).toEqual(tree)
+  })
+})
+
+describe("REPLACE_COMPONENT with component templates", () => {
+  it("records the template history description and selects the new root", () => {
+    const targetId = "target-comp"
+    const page = {
+      tag: "page",
+      attributes: { id: "page-1" },
+      children: [
+        {
+          tag: "column",
+          attributes: { id: targetId },
+          children: [],
+        },
+      ],
+    } as any
+    let state = appReducer(initialState, { type: "SET_PAGES", payload: [page] })
+    state = appReducer(state, { type: "SET_ACTIVE_PAGE", payload: "page-1" })
+
+    const newRoot = {
+      tag: "column",
+      attributes: { id: "cta-root-copy" },
+      children: [],
+    }
+    const action: AppAction = {
+      type: "REPLACE_COMPONENT",
+      payload: {
+        oldComponentId: targetId,
+        newComponent: newRoot,
+        historyDescription: "Replaced target-comp with component template: Call to Action",
+      },
+    }
+    const result = appReducer(state, action)
+
+    expect(result.selectedComponentId).toBe("cta-root-copy")
+    expect(result.history[result.history.length - 1].action).toBe(
+      "Replaced target-comp with component template: Call to Action",
+    )
+    const pageAfter = result.componentTree[0] as any
+    expect(pageAfter.children[0].attributes.id).toBe("cta-root-copy")
+  })
+
+  it("leaves state unchanged when the target is missing", () => {
+    const action: AppAction = {
+      type: "REPLACE_COMPONENT",
+      payload: {
+        oldComponentId: "missing",
+        newComponent: { tag: "div", attributes: { id: "new" }, children: [] },
+      },
+    }
+    const result = appReducer(initialState, action)
+    expect(result).toEqual(initialState)
+  })
+
+  it("undo restores the original tree after a template replace", () => {
+    const targetId = "target-comp"
+    const page = {
+      tag: "page",
+      attributes: { id: "page-1" },
+      children: [
+        {
+          tag: "column",
+          attributes: { id: targetId, "data-source": "old" },
+          children: [{ tag: "text", attributes: { id: "child" }, children: [] }],
+        },
+      ],
+    } as any
+    let state = appReducer(initialState, { type: "SET_PAGES", payload: [page] })
+    state = appReducer(state, { type: "SET_ACTIVE_PAGE", payload: "page-1" })
+    state = appReducer(state, {
+      type: "ADD_TO_HISTORY",
+      payload: { action: "Baseline", pageState: state.componentTree },
+    })
+    const before = state.componentTree
+    const beforeIndex = state.currentHistoryIndex
+
+    const newRoot = {
+      tag: "column",
+      attributes: { id: "new-root" },
+      children: [],
+    }
+    state = appReducer(state, {
+      type: "REPLACE_COMPONENT",
+      payload: {
+        oldComponentId: targetId,
+        newComponent: newRoot,
+        historyDescription: "Replaced with template",
+      },
+    })
+    expect((state.componentTree[0] as any).children[0].attributes.id).toBe("new-root")
+
+    const undone = appReducer(state, {
+      type: "RESTORE_FROM_HISTORY",
+      payload: { historyIndex: beforeIndex },
+    })
+    expect(undone.componentTree).toEqual(before)
+  })
+})
+
+  it("rejects pasting a child into a parent that does not accept children (fail closed)", () => {
+    // Register a parent that does not accept children so the guard fails closed.
+    registerComponent({
+      tag: "no-children",
+      acceptsChildren: false,
+      label: "No Children",
+      category: "Layout",
+      description: "",
+      keywords: [],
+      Icon: null,
+      defaultChildren: [],
+      attributes: [],
+      PreviewModeComponent: () => null,
+      EditModeComponent: () => null,
+    })
+
+    const pageId = "page-1"
+    const parentId = "rejecting-parent"
+    const stateWithParent: AppState = {
+      ...initialState,
+      componentTree: [
+        {
+          tag: "page",
+          attributes: { id: pageId, title: "Page" },
+          children: [
+            {
+              tag: "no-children",
+              attributes: { id: parentId },
+              children: [],
+            },
+          ],
+        },
+      ],
+      selectedComponentId: parentId,
+    }
+
+    const copied = {
+      tag: "paragraph",
+      attributes: { id: "copied-para" },
+      children: ["hello"],
+    }
+
+    const result = appReducer(stateWithParent, {
+      type: "PASTE_COMPONENT",
+      payload: { copied, selectedId: parentId },
+    })
+
+    // The parent should not have gained the pasted node as a direct child
+    const parentAfter = (result.componentTree[0] as any).children.find((c: any) => c.attributes.id === parentId)
+    expect(parentAfter.children).toHaveLength(0)
+
+    // Paste still occurs as a sibling under the page
+    const pageChildren = (result.componentTree[0] as any).children
+    expect(pageChildren.some((c: any) => String(c.attributes.id).includes("-paste-"))).toBe(true)
+  })
+
+  it("rejects pasting when child metadata is unavailable (fail closed)", () => {
+    registerComponent({
+      tag: "accepts-children",
+      acceptsChildren: true,
+      label: "Accepts Children",
+      category: "Layout",
+      description: "",
+      keywords: [],
+      Icon: null,
+      defaultChildren: [],
+      attributes: [],
+      PreviewModeComponent: () => null,
+      EditModeComponent: () => null,
+    })
+
+    const stateWithParent: AppState = {
+      ...initialState,
+      componentTree: [
+        {
+          tag: "page",
+          attributes: { id: "page-1", title: "Page" },
+          children: [
+            {
+              tag: "accepts-children",
+              attributes: { id: "accepting-parent" },
+              children: [],
+            },
+          ],
+        },
+      ],
+      selectedComponentId: "accepting-parent",
+    }
+
+    const result = appReducer(stateWithParent, {
+      type: "PASTE_COMPONENT",
+      payload: {
+        copied: {
+          tag: "unregistered-child",
+          attributes: { id: "copied-unknown" },
+          children: [],
+        },
+        selectedId: "accepting-parent",
+      },
+    })
+
+    const parent = (result.componentTree[0] as any).children.find(
+      (child: any) => child.attributes.id === "accepting-parent",
+    )
+    expect(parent.children).toHaveLength(0)
+  })

@@ -11,9 +11,12 @@ import { cn } from "@/client/lib/utils"
 import {
   CanvasRenderer,
   ComponentOperationsContext,
+  PageSwitcher,
   Toolbar,
   useComponentOperations,
   useHistoryOperations,
+  PageViewport,
+  type PageViewportDimensions,
   usePageOperations,
 } from "@/client/features/page-builder"
 import {
@@ -21,7 +24,7 @@ import {
   usePasteComponentShortcut,
   useDuplicateComponentShortcut,
 } from "@/client/features/page-builder/keyboard-shortcuts"
-import { createApplyTemplateActions, describeTemplateDisplayCatalog, getPageTemplateById, TemplateCatalogPopover, useTemplateDeepLink } from "@/client/features/templates"
+import { createApplyPageTemplateActions, describePageTemplateDisplayCatalog, getPageTemplateById, PageTemplateCatalogPopover, usePageTemplateDeepLink } from "@/client/features/page-templates"
 import { CommandPalette, useCommandPaletteShortcut } from "@/client/features/command-palette"
 import { KeyboardShortcutsDialog } from "@/client/features/page-builder/keyboard-shortcuts-dialog"
 import { useKeyboardShortcutsHelp } from "@/client/features/page-builder/keyboard-shortcuts"
@@ -35,11 +38,11 @@ import React, { useCallback, useRef, useState, useMemo, useEffect } from "react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/client/components/ui/select"
 import { Input } from "@/client/components/ui/input"
 import { DragDropProvider } from "@/client/features/design-components/editor-controls"
-import { usePageTitleDraft } from "@/client/features/page-builder/page-title-draft"
+import { useFieldDraft } from "@/client/features/page-builder/field-draft"
 import { serializeAppStateAsHtml, serializeAppStateAsJson, validateHtmlExport, ValidationDialog, type ValidationResult } from "@/client/features/serializers"
 import { toast } from "@/client/components/ui/use-toast"
 
-const templateDisplayCatalog = describeTemplateDisplayCatalog()
+const pageTemplateDisplayCatalog = describePageTemplateDisplayCatalog()
 
 function StaleLockBanner({
   onLoadLatest,
@@ -110,6 +113,7 @@ export default function BuilderPage() {
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "tablet" | "mobile">("desktop")
   const [previewOrientation, setPreviewOrientation] = useState<"portrait" | "landscape">("portrait")
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  const [templateCatalogOpen, setTemplateCatalogOpen] = useState(false)
 
   // Global shortcut works in both edit and preview mode.
   useCommandPaletteShortcut(setCommandPaletteOpen)
@@ -130,8 +134,9 @@ export default function BuilderPage() {
     pageBuilderMode === "edit" && hasSelection,
   )
 
-  // Deep link used by template review: /try?template=<id>&mode=preview renders a template deterministically.
-  useTemplateDeepLink(dispatch)
+  // Deep link used by template review: /try?page-template=<id>&mode=preview renders a template deterministically.
+  // The legacy ?template=<id> alias is still honored by usePageTemplateDeepLink.
+  usePageTemplateDeepLink(dispatch)
 
   // Get the current active page
   const currentPage = selectCurrentPage(state) ?? state.componentTree[0]
@@ -146,7 +151,7 @@ export default function BuilderPage() {
   )
   // Edit the title locally and only write it on Enter/blur: saving per keystroke
   // pushes a history entry for every character.
-  const pageTitleDraft = usePageTitleDraft(currentPage?.attributes?.title ?? "", commitPageTitle)
+  const pageTitleDraft = useFieldDraft(currentPage?.attributes?.title ?? "", commitPageTitle)
 
   const saveAsJSON = () => {
     savePageAsJsonMutation.mutate(state.componentTree)
@@ -260,6 +265,22 @@ export default function BuilderPage() {
   const baseDeviceHeight = previewDevice === "tablet" ? 1024 : previewDevice === "mobile" ? 812 : undefined
   const deviceWidth = previewOrientation === "landscape" ? baseDeviceHeight : baseDeviceWidth
   const deviceHeight = previewOrientation === "landscape" ? baseDeviceWidth : baseDeviceHeight
+  const viewportDimensions: PageViewportDimensions | undefined =
+    pageBuilderMode === "preview" &&
+    previewDevice !== "desktop" &&
+    iframeSrc &&
+    deviceWidth !== undefined &&
+    deviceHeight !== undefined
+      ? {
+          width: deviceWidth,
+          height: Math.min(deviceHeight, 720),
+          maxWidth: "100%",
+          aspectRatio: `${deviceWidth} / ${deviceHeight}`,
+        }
+      : undefined
+  const deviceLabel = viewportDimensions
+    ? previewDevice === "tablet" ? "768px" : "375px"
+    : undefined
   const canUndo = state.currentHistoryIndex > 0
   const canRedo = state.currentHistoryIndex < state.history.length - 1
 
@@ -304,7 +325,7 @@ export default function BuilderPage() {
       return
     }
 
-    for (const action of createApplyTemplateActions(template)) {
+    for (const action of createApplyPageTemplateActions(template)) {
       dispatch(action)
     }
   }
@@ -382,7 +403,7 @@ export default function BuilderPage() {
                 <Command className="h-4 w-4" />
                 <span className="hidden sm:inline">Command</span>
               </Button>
-              <TemplateCatalogPopover templates={templateDisplayCatalog} onApplyTemplate={applyTemplate} />
+              <PageTemplateCatalogPopover templates={pageTemplateDisplayCatalog} onApplyPageTemplate={applyTemplate} open={templateCatalogOpen} onOpenChange={setTemplateCatalogOpen} />
               <DropdownMenu open={loadDropdownOpen} onOpenChange={setLoadDropdownOpen}>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm" className="gap-2 px-2 sm:px-3" aria-label="Import page">
@@ -529,17 +550,28 @@ export default function BuilderPage() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Editing page</p>
-                  <Input
-                    key={currentPage?.attributes.id}
-                    value={pageTitleDraft.value}
-                    onChange={(e) => pageTitleDraft.changeDraft(e.target.value)}
-                    onKeyDown={pageTitleDraft.handleKeyDown}
-                    onBlur={pageTitleDraft.handleBlur}
-                    aria-label="Page title"
-                    className="h-8 w-full min-w-0 max-w-full border-0 bg-transparent px-0 text-lg font-semibold shadow-none focus-visible:ring-0 sm:max-w-sm"
-                    id="page-title"
-                    placeholder="Page Title"
-                  />
+                  {pageBuilderMode === "edit" ? (
+                    <PageSwitcher
+                      key={currentPage?.attributes.id}
+                      componentTree={state.componentTree}
+                      activePageId={currentPage?.attributes.id}
+                      dispatch={dispatch}
+                      pageTitle={currentPage?.attributes.title ?? ""}
+                      onPageTitleChange={commitPageTitle}
+                    />
+                  ) : (
+                    <Input
+                      key={currentPage?.attributes.id}
+                      value={pageTitleDraft.value}
+                      onChange={(e) => pageTitleDraft.changeDraft(e.target.value)}
+                      onKeyDown={pageTitleDraft.handleKeyDown}
+                      onBlur={pageTitleDraft.handleBlur}
+                      aria-label="Page title"
+                      className="h-8 w-full min-w-0 max-w-full border-0 bg-transparent px-0 text-lg font-semibold shadow-none focus-visible:ring-0 sm:max-w-sm"
+                      id="page-title"
+                      placeholder="Page Title"
+                    />
+                  )}
                 </div>
               </div>
               <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -552,40 +584,28 @@ export default function BuilderPage() {
             </div>
           </div>
 
-          <PageBuilderErrorBoundary>
-            {pageBuilderMode === "preview" && previewDevice !== "desktop" && iframeSrc ? (
-              <div className="flex-1 flex items-start justify-center overflow-auto bg-muted/30 p-4">
-                <div
-                  className="relative bg-background border shadow-xl rounded-lg overflow-hidden"
-                  style={{
-                    width: deviceWidth,
-                    height: deviceHeight ? Math.min(deviceHeight, 720) : "calc(100dvh - 12rem)",
-                    maxWidth: "100%",
-                    aspectRatio: deviceWidth && deviceHeight ? `${deviceWidth} / ${deviceHeight}` : undefined,
-                  }}
-                >
-                  <iframe
-                    src={iframeSrc}
-                    title={`${previewDevice} preview`}
-                    className="w-full h-full border-0"
-                    sandbox="allow-scripts allow-same-origin"
-                  />
-                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs text-muted-foreground bg-background/80 px-2 py-0.5 rounded">
-                    {previewDevice === "tablet" ? "768px" : "375px"}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <DragDropProvider moveComponent={componentOperations.moveComponent ?? (() => {})}>
-                <CanvasRenderer
-                  component={currentPage}
-                  pageBuilderMode={pageBuilderMode}
-                  selectedComponentId={state.selectedComponentId}
-                  selectedComponentAncestors={state.selectedComponentAncestors}
+          <PageViewport dimensions={viewportDimensions} deviceLabel={deviceLabel}>
+            <PageBuilderErrorBoundary>
+              {viewportDimensions && iframeSrc ? (
+                <iframe
+                  id="page-preview-frame"
+                  src={iframeSrc}
+                  title={`${previewDevice} preview`}
+                  className="w-full h-full border-0"
+                  sandbox="allow-scripts allow-same-origin"
                 />
-              </DragDropProvider>
-            )}
-          </PageBuilderErrorBoundary>
+              ) : (
+                <DragDropProvider moveComponent={componentOperations.moveComponent ?? (() => {})}>
+                  <CanvasRenderer
+                    component={currentPage}
+                    pageBuilderMode={pageBuilderMode}
+                    selectedComponentId={state.selectedComponentId}
+                    selectedComponentAncestors={state.selectedComponentAncestors}
+                  />
+                </DragDropProvider>
+              )}
+            </PageBuilderErrorBoundary>
+          </PageViewport>
         </main>
 
         <Toolbar
@@ -611,6 +631,8 @@ export default function BuilderPage() {
           promptAssistEnabled={state.promptAssistEnabled}
           canUndo={canUndo}
           canRedo={canRedo}
+          onBrowseTemplates={() => setTemplateCatalogOpen(true)}
+          onDownloadHtml={saveAsHTML}
         />
 
         <KeyboardShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
@@ -621,8 +643,8 @@ export default function BuilderPage() {
           state={state}
           dispatch={dispatch}
           componentOperations={componentOperations}
-          templates={templateDisplayCatalog}
-          onApplyTemplate={applyTemplate}
+          templates={pageTemplateDisplayCatalog}
+          onApplyPageTemplate={applyTemplate}
           onSaveAsJson={saveAsJSON}
           onSaveAsShortcode={saveAsShortcode}
           onSaveAsHtml={saveAsHTML}

@@ -20,6 +20,7 @@ import {
 } from "./toolbar-persistence"
 import { formatShortcut, useHistoryShortcut, useSaveShortcut, useUndoShortcut, useRedoShortcut, useDuplicatePageShortcut, useToolbarToggleShortcut } from "@/client/features/page-builder/keyboard-shortcuts"
 import { useDiscardConfirmation } from "@/client/features/page-builder/hooks"
+import { isPromptAssistEnabled } from "@/shared/features/prompt-assist"
 
 const COMPACT_TOOLBAR_BREAKPOINT = 640
 const TOOLBAR_VIEWPORT_MARGIN = 8
@@ -59,6 +60,22 @@ export function clampToolbarCenter(
   }
 }
 
+/**
+ * Drag offset relative to the toolbar center (CSS left/top + translate(-50%, -50%)).
+ * Keeps the pointer fixed on the grip for the duration of the drag.
+ */
+export function computeToolbarDragOffset(
+  clientX: number,
+  clientY: number,
+  toolbarCenterX: number,
+  toolbarCenterY: number,
+): { x: number; y: number } {
+  return {
+    x: clientX - toolbarCenterX,
+    y: clientY - toolbarCenterY,
+  }
+}
+
 export const Toolbar: React.FC<Readonly<{
   toolbarMinimized: boolean
   setToolbarMinimized: (minimized: boolean) => void
@@ -89,6 +106,10 @@ export const Toolbar: React.FC<Readonly<{
   dispatch?: React.Dispatch<AppAction>
   /** Whether AI Assistant is enabled */
   promptAssistEnabled?: boolean
+  /** Open the template catalog from settings */
+  onBrowseTemplates?: () => void
+  /** Download the page as HTML from settings */
+  onDownloadHtml?: () => void
   /** Pre-computed undo/redo availability from parent to avoid stale closure issues */
   canUndo?: boolean
   canRedo?: boolean
@@ -113,6 +134,8 @@ export const Toolbar: React.FC<Readonly<{
   onDuplicatePage,
   dispatch,
   promptAssistEnabled,
+  onBrowseTemplates,
+  onDownloadHtml,
   canUndo: canUndoProp,
   canRedo: canRedoProp,
 }) => {
@@ -217,7 +240,26 @@ export const Toolbar: React.FC<Readonly<{
       dockPosition()
     }
     window.addEventListener("resize", handleResize)
-    return () => window.removeEventListener("resize", handleResize)
+    window.addEventListener("orientationchange", handleResize)
+
+    // Re-clamp when the toolbar's own size changes (e.g. buttons wrap onto
+    // extra rows, making it taller). Without this, a wrap after a drag can
+    // leave part of the toolbar outside the viewport until the next window
+    // resize.
+    const el = toolbarRef.current
+    let resizeObserver: ResizeObserver | undefined
+    if (el && typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(() => {
+        dockPosition()
+      })
+      resizeObserver.observe(el)
+    }
+
+    return () => {
+      window.removeEventListener("resize", handleResize)
+      window.removeEventListener("orientationchange", handleResize)
+      resizeObserver?.disconnect()
+    }
   }, [dockPosition, setToolbarMinimized, pageBuilderMode])
 
   // Persist layout changes (and the latest position) to localStorage. Layout
@@ -241,53 +283,21 @@ export const Toolbar: React.FC<Readonly<{
   }, [])
 
   const handleMouseDown = (e: React.MouseEvent) => {
-    const gripElement = e.currentTarget as HTMLElement
-    const rect = gripElement.getBoundingClientRect()
-    const gripCenterX = rect.left + rect.width / 2
-    const gripCenterY = rect.top + rect.height / 2
+    // Offset is relative to the toolbar center (the CSS position anchor with
+    // translate(-50%, -50%)). Using the grip center caused an immediate jump
+    // because the grip is not at the toolbar center (top for vertical layout,
+    // start for horizontal).
+    const toolbarEl = toolbarRef.current
+    const rect = toolbarEl ? toolbarEl.getBoundingClientRect() : null
+    const centerX = rect ? rect.left + rect.width / 2 : positionRef.current.x
+    const centerY = rect ? rect.top + rect.height / 2 : positionRef.current.y
 
-    const offset = {
-      x: e.clientX - gripCenterX,
-      y: e.clientY - gripCenterY,
-    }
+    const offset = computeToolbarDragOffset(e.clientX, e.clientY, centerX, centerY)
     setDragOffset(offset)
     dragOffsetRef.current = offset
     setIsDragging(true)
     isDraggingRef.current = true
   }
-
-  const handleGripKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault()
-        setIsDragging(true)
-        isDraggingRef.current = true
-        return
-      }
-      if (!isDraggingRef.current) return
-      if (e.key === "Escape") {
-        e.preventDefault()
-        setIsDragging(false)
-        isDraggingRef.current = false
-        return
-      }
-      let dx = 0
-      let dy = 0
-      if (e.key === "ArrowRight") dx = 10
-      else if (e.key === "ArrowLeft") dx = -10
-      else if (e.key === "ArrowDown") dy = 10
-      else if (e.key === "ArrowUp") dy = -10
-      else return
-      e.preventDefault()
-      setPosition((prev) => ({ x: prev.x + dx, y: prev.y + dy }))
-      writeToolbarState({
-        version: STORAGE_VERSION,
-        position: { x: positionRef.current.x + dx, y: positionRef.current.y + dy },
-        layout: layoutRef.current,
-      })
-    },
-    [],
-  )
 
   useEffect(() => {
     if (pageBuilderMode === "preview") return
@@ -334,7 +344,7 @@ export const Toolbar: React.FC<Readonly<{
       assertToolbarButtonBalance(0, 0)
     } else {
       const leftButtonCount =
-        (onOpenAIAssistant && promptAssistEnabled ? 1 : 0) +
+        (onOpenAIAssistant && promptAssistEnabled && isPromptAssistEnabled() ? 1 : 0) +
         3 // history, undo, redo
       const rightButtonCount = 4 // save, discard, settings, layout toggle
       assertToolbarButtonBalance(leftButtonCount, rightButtonCount)
@@ -358,24 +368,27 @@ export const Toolbar: React.FC<Readonly<{
         }}
       >
       {!toolbarMinimized ? (
-        <div className={cn("flex items-center gap-1", toolbarLayout === "vertical" ? "flex-col" : "flex-row")}>
+        <div
+          className={cn(
+            "flex items-center gap-1 flex-wrap",
+            toolbarLayout === "vertical" ? "flex-col" : "flex-row",
+          )}
+        >
           <div
-            tabIndex={0}
-            role="button"
-            aria-label="Drag toolbar"
+            aria-hidden="true"
             className="flex items-center justify-center h-full cursor-grab active:cursor-grabbing px-1"
             onMouseDown={handleMouseDown}
-            onKeyDown={handleGripKeyDown}
           >
             <GripVertical className="h-4 w-4 text-muted-foreground/50" />
           </div>
 
-          {onOpenAIAssistant && promptAssistEnabled ? (
+          {onOpenAIAssistant && promptAssistEnabled && isPromptAssistEnabled() ? (
             <Button
               variant="outline"
               size="sm"
               onClick={onOpenAIAssistant}
               title="Open AI Assistant"
+              aria-label="Open AI Assistant"
               className="shrink-0"
             >
               <Bot className="h-4 w-4" />
@@ -391,7 +404,7 @@ export const Toolbar: React.FC<Readonly<{
             onDiscard={onDiscardHistory}
             previewIndex={historyPreviewIndex}
           >
-            <Button variant="outline" size="sm" title={`History (${formatShortcut("H")})`} className="shrink-0">
+            <Button variant="outline" size="sm" title={`History (${formatShortcut("H")})`} aria-label="History" className="shrink-0">
               <History className="h-4 w-4" />
             </Button>
           </HistoryPopover>
@@ -411,15 +424,16 @@ export const Toolbar: React.FC<Readonly<{
               setAnnouncement("Toolbar minimized")
             }}
             title={`Minimize / toggle toolbar (${formatShortcut("\`")})`}
+            aria-label="Minimize"
             className="shrink-0"
           >
             <Minimize className="h-4 w-4" />
           </Button>
 
-          <Button variant="outline" size="sm" onClick={savePage} title={`Save (${formatShortcut("S")})`} className="shrink-0">
+          <Button variant="outline" size="sm" onClick={savePage} title={`Save (${formatShortcut("S")})`} aria-label="Save" className="shrink-0">
             <Save className="h-4 w-4" />
           </Button>
-          <Button variant="outline" size="sm" onClick={handleDiscardWithConfirmation} title="Discard" className="shrink-0">
+          <Button variant="outline" size="sm" onClick={handleDiscardWithConfirmation} title="Discard" aria-label="Discard" className="shrink-0">
             <X className="h-4 w-4" />
           </Button>
 
@@ -434,8 +448,10 @@ export const Toolbar: React.FC<Readonly<{
             componentTree={componentTree}
             dispatch={dispatch ?? (() => {})}
             promptAssistEnabled={promptAssistEnabled ?? false}
+            onBrowseTemplates={onBrowseTemplates}
+            onDownloadHtml={onDownloadHtml}
           >
-            <Button variant="outline" size="sm" title="Settings" className="shrink-0" data-testid="toolbar-settings-trigger">
+            <Button variant="outline" size="sm" title="Settings" aria-label="Settings" className="shrink-0" data-testid="toolbar-settings-trigger">
               <Settings className="h-4 w-4" />
             </Button>
           </ToolbarSettingsPopover>
@@ -445,18 +461,16 @@ export const Toolbar: React.FC<Readonly<{
             size="sm"
             onClick={() => setToolbarLayout(toolbarLayout === "horizontal" ? "vertical" : "horizontal")}
             title={`Switch to ${toolbarLayout === "horizontal" ? "vertical" : "horizontal"} layout`}
+            aria-label={`Switch to ${toolbarLayout === "horizontal" ? "vertical" : "horizontal"} layout`}
             className="shrink-0"
           >
             <RotateCw className="h-4 w-4" />
           </Button>
 
           <div
-            tabIndex={0}
-            role="button"
-            aria-label="Drag toolbar"
+            aria-hidden="true"
             className="flex items-center justify-center h-full cursor-grab active:cursor-grabbing px-1"
             onMouseDown={handleMouseDown}
-            onKeyDown={handleGripKeyDown}
           >
             <GripVertical className="h-4 w-4 text-muted-foreground/50" />
           </div>
@@ -464,12 +478,9 @@ export const Toolbar: React.FC<Readonly<{
       ) : (
         <div className={cn("flex items-center gap-1", toolbarLayout === "vertical" ? "flex-col" : "flex-row")}>
           <div
-            tabIndex={0}
-            role="button"
-            aria-label="Drag toolbar"
+            aria-hidden="true"
             className="flex items-center justify-center h-full cursor-grab active:cursor-grabbing px-1"
             onMouseDown={handleMouseDown}
-            onKeyDown={handleGripKeyDown}
           >
             <GripVertical className="h-4 w-4 text-muted-foreground/50" />
           </div>
@@ -483,17 +494,15 @@ export const Toolbar: React.FC<Readonly<{
             }}
             className="flex items-center gap-2"
             title="Maximize"
+            aria-label="Maximize"
           >
             <Maximize className="h-4 w-4" />
           </Button>
 
           <div
-            tabIndex={0}
-            role="button"
-            aria-label="Drag toolbar"
+            aria-hidden="true"
             className="flex items-center justify-center h-full cursor-grab active:cursor-grabbing px-1"
             onMouseDown={handleMouseDown}
-            onKeyDown={handleGripKeyDown}
           >
             <GripVertical className="h-4 w-4 text-muted-foreground/50" />
           </div>

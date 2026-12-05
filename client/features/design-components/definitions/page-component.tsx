@@ -21,6 +21,12 @@ const attributes: SettingsField[] = [
 		defaultValue: "Page Title 1",
 	}),
 	createTextAttribute({
+		id: "path",
+		label: "Path",
+		placeholder: "/about",
+		defaultValue: "",
+	}),
+	createTextAttribute({
 		id: "description",
 		label: "Description",
 		placeholder: "Enter page description for SEO",
@@ -70,16 +76,26 @@ const attributesMap = createAttributeMap(attributes)
 function PreviewModeComponent(props: ViewModeProps) {
 	const { component: currentPage } = props
 	const { "custom-classes": _, ...attributes } = currentPage.attributes
-	const { childClassName } = props
+	const { childClassName, isStandaloneHtmlExport } = props
 	const customClasses = readCustomClasses(currentPage.attributes)
 	const padding = readBoxSpacing(attributes, attributesMap, "padding")
 	const metadata = getComponentInfo(currentPage.tag)
 	const accessibilityAttrs = getAccessibilityAttributes(currentPage, metadata)
 
 	return (
-		<section className="flex-1 bg-muted overflow-y-visible relative" id={attributes.id} {...accessibilityAttrs}>
+		<section
+			className={isStandaloneHtmlExport ? "w-full" : "flex-1 flex flex-col min-h-0 w-full"}
+			id={attributes.id}
+			{...accessibilityAttrs}
+		>
 			<div
-				className={cn("bg-card min-h-[800px] w-full md:w-[90%] mx-auto shadow-sm border border-border rounded-md mt-8", customClasses, childClassName)}
+				className={cn(
+					isStandaloneHtmlExport
+						? "bg-card min-h-screen w-full"
+						: "flex-1 bg-card w-full shadow-sm border border-border rounded-md",
+					customClasses,
+					childClassName,
+				)}
 				{...attributes}
 				style={{
 					padding: `${padding.top} ${padding.right} ${padding.bottom} ${padding.left}`,
@@ -139,9 +155,9 @@ function EditModeComponent(props: EditModeProps) {
 	}
 
 	return (
-		<section className="flex-1 bg-muted overflow-y-visible relative" id={attributes.id} {...accessibilityAttrs}>
+		<section className="flex-1 flex flex-col min-h-0 w-full" id={attributes.id} {...accessibilityAttrs}>
 			<div
-				className={cn("bg-card min-h-[800px] w-full md:w-[90%] mx-auto shadow-sm border border-border rounded-md mt-8", customClasses, childClassName)}
+				className={cn("flex-1 bg-card w-full shadow-sm border border-border rounded-md", customClasses, childClassName)}
 				onClick={() => setSelectedComponent("")}
 				onMouseMove={onMouseMove}
 				onMouseLeave={onMouseLeave}

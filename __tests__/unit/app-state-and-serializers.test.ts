@@ -90,6 +90,30 @@ describe("app-state selectors and serializers", () => {
     expect(html).not.toContain("<script>alert(1)</script>")
   })
 
+  it("preserves the page node and its styling in the export payload", () => {
+    const children: AppNode[] = [{
+      tag: "column",
+      attributes: { id: "content-root", "custom-classes": "w-full bg-yellow-300" },
+      children: [{ tag: "paragraph", attributes: {}, children: ["Content"] }],
+    }]
+    const page: AppNode = {
+      tag: "page",
+      attributes: {
+        id: "page-1",
+        title: "Exported page",
+        "custom-classes": "bg-yellow-300 p-6",
+      },
+      children,
+    }
+
+    const html = serializeAppStateAsHtml([page])
+    const data = html.match(/<script id="livepage-data" type="application\/json">([\s\S]*?)<\/script>/)?.[1]
+
+    expect(data).toBeDefined()
+    expect(JSON.parse(data!)).toEqual([page])
+    expect(html).toContain("<title>Exported page</title>")
+  })
+
   it("includes a Content Security Policy meta tag that restricts external resources", () => {
     const html = serializeAppStateAsHtml(appState.componentTree as any)
     expect(html).toContain('<meta http-equiv="Content-Security-Policy"')
@@ -133,7 +157,7 @@ describe("app-state selectors and serializers", () => {
           tag: "image",
           attributes: {
             src: "/avatars/ada.svg",
-            fallbackSrc: "/template-art/portrait.svg",
+            fallbackSrc: "/page-template-art/portrait.svg",
           },
           children: [],
         }],
@@ -141,7 +165,7 @@ describe("app-state selectors and serializers", () => {
     ] satisfies ReadonlyArray<AppNode>, { assetBaseUrl: "https://livepage.example" })
 
     expect(html).toContain('"src":"https://livepage.example/avatars/ada.svg"')
-    expect(html).toContain('"fallbackSrc":"https://livepage.example/template-art/portrait.svg"')
+    expect(html).toContain('"fallbackSrc":"https://livepage.example/page-template-art/portrait.svg"')
   })
 
   it("exports a browser runtime with the complete serialized tree", () => {
@@ -197,5 +221,28 @@ describe("app-state selectors and serializers", () => {
     expect(html).not.toContain("https://livepage.example/avatars/ada.svg")
     expect(html).toContain("https://cdn.example/missing.png")
     expect(html).toContain("<style>")
+  })
+})
+
+describe("page path attribute", () => {
+  it("round-trips a path attribute through JSON and shortcode, and accepts a page without one", () => {
+    const withPath: AppNode[] = [
+      { tag: "page", attributes: { id: "page-1", title: "About", path: "/about" }, children: [] },
+    ]
+    const withoutPath: AppNode[] = [
+      { tag: "page", attributes: { id: "page-1", title: "Home" }, children: [] },
+    ]
+
+    const jsonRound = deserializeAppStateFromJson(serializeAppStateAsJson(withPath))
+    expect(jsonRound[0].attributes.path).toBe("/about")
+
+    const shortcodeRound = deserializeAppStateFromShortcode(serializeAppStateAsShortcode(withPath))
+    expect(shortcodeRound[0].attributes.path).toBe("/about")
+
+    const noPathJson = deserializeAppStateFromJson(serializeAppStateAsJson(withoutPath))
+    expect(noPathJson[0].attributes.path).toBeUndefined()
+
+    const noPathShortcode = deserializeAppStateFromShortcode(serializeAppStateAsShortcode(withoutPath))
+    expect(noPathShortcode[0].attributes.path).toBeUndefined()
   })
 })
