@@ -34,6 +34,8 @@
     "test:unit": "npm run setup:workspace && jest __tests__/unit client/",
     "test:component": "npm run setup:workspace && jest __tests__/components __tests__/integration __tests__/contrast-color.test.ts",
     "test:ui": "npm run test:html-browser",
+    "test:pr-helper": "node --test scripts/prepare-pr-body.test.mjs",
+    "pr:prepare": "node scripts/prepare-pr-body.mjs",
     "verify": "npm run lint && npm test -- --runInBand && npm run check:branch && npm run check:hooks",
     "check:test-categories": "node scripts/check-test-categories.mjs"
   },

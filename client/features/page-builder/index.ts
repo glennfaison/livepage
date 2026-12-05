@@ -12,5 +12,6 @@ export { useStaleLockRecovery } from "./use-stale-lock-recovery"
 export { Toolbar } from "./toolbar"
 export { PageSwitcher } from "./page-switcher"
 export { CanvasRenderer } from "./canvas-renderer"
+export { PageViewport, type PageViewportDimensions } from "./page-viewport"
 
 
