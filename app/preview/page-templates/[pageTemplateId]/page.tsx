@@ -2,7 +2,7 @@
 
 import { Button } from "@/client/components/ui/button"
 import { PageBuilderErrorBoundary } from "@/client/components/error-boundary"
-import { CanvasRenderer } from "@/client/features/page-builder"
+import { CanvasRenderer, PageViewport } from "@/client/features/page-builder"
 import { DragDropProvider } from "@/client/features/design-components/editor-controls"
 import { clonePageTemplatePages, getPageTemplateById } from "@/client/features/page-templates"
 import { ChevronLeft, ExternalLink, Layers, Pencil } from "lucide-react"
@@ -96,14 +96,16 @@ export default function TemplatePreviewPage({
       <PreviewHeader templateId={pageTemplateId} templateName={template.metadata.name} />
       <main className="flex-1 overflow-hidden flex flex-col">
         <PageBuilderErrorBoundary>
-          <DragDropProvider moveComponent={() => {}}>
-            <CanvasRenderer
-              component={previewPage}
-              pageBuilderMode="preview"
-              selectedComponentId=""
-              selectedComponentAncestors={[]}
-            />
-          </DragDropProvider>
+          <PageViewport>
+            <DragDropProvider moveComponent={() => {}}>
+              <CanvasRenderer
+                component={previewPage}
+                pageBuilderMode="preview"
+                selectedComponentId=""
+                selectedComponentAncestors={[]}
+              />
+            </DragDropProvider>
+          </PageViewport>
         </PageBuilderErrorBoundary>
       </main>
     </div>

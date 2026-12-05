@@ -5,41 +5,13 @@ import { captureEvent } from "@/client/lib/observability"
 import {
   Command as CommandIcon,
   CornerDownLeft,
-  Copy,
-  Download,
-  Eye,
-  FileJson,
-  FileText,
-  MonitorPlay,
-  Pencil,
-  Redo2,
-  RotateCcw,
   Search,
-  Undo2,
-  Upload,
-  Bot,
-  Calendar,
-  Monitor,
-  Mic,
-  Mail,
-  Briefcase,
-  Image as ImageIcon,
-  Link,
-  Utensils,
-  GraduationCap,
-  Newspaper,
-  HeartPulse,
-  User,
-  Maximize,
 } from "lucide-react"
 import type React from "react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/client/components/ui/dialog"
 import { Input } from "@/client/components/ui/input"
-import { toast } from "@/client/components/ui/use-toast"
-import type { AppAction, AppNode, AppState, Operations } from "@/client/features/app-state"
-import { selectCurrentPage } from "@/client/features/app-state"
-import { getComponentInfo, getComponentsAllowedIn } from "@/client/features/design-components"
+import type { AppAction, AppState, Operations } from "@/client/features/app-state"
 import { DiscardConfirmationDialog } from "@/client/features/page-builder/discard-confirmation-dialog"
 import { useDiscardConfirmation } from "@/client/features/page-builder/hooks"
 import { formatShortcut, KEYBOARD_SHORTCUTS } from "@/client/features/page-builder/keyboard-shortcuts"
@@ -48,8 +20,12 @@ import type { ComponentCategory } from "@/client/features/types"
 import { PageTemplatePreviewModal } from "@/client/features/page-templates/page-template-preview-modal"
 import { validateHtmlExport, ValidationDialog, type ValidationResult } from "@/client/features/serializers"
 import { cn } from "@/client/lib/utils"
+import { useActionCommands } from "./use-action-commands"
+import { useInsertComponentCommands } from "./use-insert-component-commands"
+import { usePageTemplateCommands } from "./use-page-template-commands"
+import { useJumpToComponentCommands } from "./use-jump-to-component-commands"
 
-type PaletteCommand = Readonly<{
+export type PaletteCommand = Readonly<{
   id: string
   group: string
   label: string
@@ -61,63 +37,6 @@ type PaletteCommand = Readonly<{
   /** When true, the command cannot be triggered (an export/import is in flight). */
   disabled?: boolean
 }>
-
-function getCategoryIcon(category: string): React.ReactNode {
-  const iconMap: Record<string, React.ReactNode> = {
-    "Landing Page": <Monitor className="h-4 w-4" />,
-    Event: <Calendar className="h-4 w-4" />,
-    Podcast: <Mic className="h-4 w-4" />,
-    "Contact/About": <Mail className="h-4 w-4" />,
-    Business: <Briefcase className="h-4 w-4" />,
-    Portfolio: <ImageIcon className="h-4 w-4" />,
-    "Link in Bio": <Link className="h-4 w-4" />,
-    Restaurant: <Utensils className="h-4 w-4" />,
-    "CV/Resume": <GraduationCap className="h-4 w-4" />,
-    "CV/Resume/Personal": <User className="h-4 w-4" />,
-    Blog: <Newspaper className="h-4 w-4" />,
-    Dashboard: <HeartPulse className="h-4 w-4" />,
-  }
-  return iconMap[category] ?? <FileText className="h-4 w-4" />
-}
-
-function TemplateThumbnailIcon({ template }: Readonly<{ template: PageTemplateDisplaySummary }>) {
-  const [imageError, setImageError] = useState(false)
-  const fallbackIcon = getCategoryIcon(template.category)
-
-  if (imageError) {
-    return <div className="flex h-6 w-6 items-center justify-center text-muted-foreground/50">{fallbackIcon}</div>
-  }
-
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- dynamic template thumbnail
-    <img
-      src={template.thumbnail}
-      alt=""
-      onError={() => setImageError(true)}
-      className="h-6 w-6 rounded-md object-cover"
-      aria-hidden="true"
-    />
-  )
-}
-
-/** Depth-first walk of a page's children, skipping string (text) nodes. */
-function flattenPageTree(
-  node: AppNode,
-  depth = 0,
-  acc: Array<{ node: AppNode; depth: number }> = [],
-): Array<{ node: AppNode; depth: number }> {
-  for (const child of node.children) {
-    if (typeof child === "string") continue
-    acc.push({ node: child, depth })
-    flattenPageTree(child, depth + 1, acc)
-  }
-  return acc
-}
-
-function previewText(node: AppNode): string | undefined {
-  const firstStringChild = node.children.find((child): child is string => typeof child === "string")
-  return firstStringChild?.slice(0, 40)
-}
 
 export const CommandPalette: React.FC<
   Readonly<{
@@ -164,7 +83,6 @@ export const CommandPalette: React.FC<
   onCopyHtml,
   onImportJson,
   onImportShortcode,
-  onDiscardChanges,
   onOpenAIAssistant,
   onDuplicatePage,
   onToggleToolbar,
@@ -192,31 +110,6 @@ export const CommandPalette: React.FC<
     return () => window.clearTimeout(id)
   }, [open])
 
-  const currentPage = selectCurrentPage(state) ?? state.componentTree[0]
-  const canUndo = state.currentHistoryIndex > 0
-  const canRedo = state.currentHistoryIndex < state.history.length - 1
-
-  const jumpToHistory = useCallback(
-    (index: number) => {
-      const entry = state.history[index]
-      if (!entry) return
-      const wasUndo = index < state.currentHistoryIndex
-      dispatch({ type: "SET_PAGES", payload: JSON.parse(JSON.stringify(entry.pageState)) })
-      dispatch({ type: "SET_CURRENT_HISTORY_INDEX", payload: index })
-      // Clear any in-flight preview from the History popover (RESTORE_FROM_HISTORY
-      // sets these two fields without committing). Leaving them stale would let a
-      // later "Discard" in that popover silently revert this undo/redo.
-      dispatch({ type: "SET_HISTORY_PREVIEW_INDEX", payload: null })
-      dispatch({ type: "SET_ORIGINAL_HISTORY_STATE", payload: null })
-      toast({ title: wasUndo ? "Undid last change" : "Redid change" })
-    },
-    [dispatch, state.currentHistoryIndex, state.history],
-  )
-
-  const [validationDialogOpen, setValidationDialogOpen] = useState(false)
-  const [pendingExportAction, setPendingExportAction] = useState<"preview" | "copy" | null>(null)
-  const [validationResult, setValidationResult] = useState<ValidationResult | null>(null)
-
   // Discard confirmation, shared with the toolbar so both surfaces behave alike.
   const {
     showConfirmation: showDiscardConfirmation,
@@ -226,6 +119,10 @@ export const CommandPalette: React.FC<
     handleCancel: handleDiscardCancel,
     handleAskBeforeDiscardChange,
   } = useDiscardConfirmation(dispatch, state)
+
+  const [validationDialogOpen, setValidationDialogOpen] = useState(false)
+  const [pendingExportAction, setPendingExportAction] = useState<"preview" | "copy" | null>(null)
+  const [validationResult, setValidationResult] = useState<ValidationResult | null>(null)
 
   const runValidation = (action: "preview" | "copy") => {
     const validation = validateHtmlExport(state.componentTree, window.location.origin)
@@ -256,254 +153,50 @@ export const CommandPalette: React.FC<
     setValidationResult(null)
   }
 
-  const commands = useMemo<ReadonlyArray<PaletteCommand>>(() => {
-    const actionCommands: PaletteCommand[] = [
-      {
-        id: "action-toggle-mode",
-        group: "Actions",
-        label: state.pageBuilderMode === "edit" ? "Switch to preview mode" : "Switch to edit mode",
-        keywords: ["preview", "edit", "mode"],
-        icon: state.pageBuilderMode === "edit" ? <MonitorPlay className="h-4 w-4" /> : <Pencil className="h-4 w-4" />,
-        onSelect: () =>
-          dispatch({
-            type: "SET_PAGE_BUILDER_MODE",
-            payload: state.pageBuilderMode === "edit" ? "preview" : "edit",
-          }),
-      },
-      {
-        id: "action-undo",
-        group: "Actions",
-        label: "Undo last change",
-        description: canUndo ? formatShortcut("Z") : "Nothing to undo",
-        keywords: ["undo", "back", "history"],
-        icon: <Undo2 className="h-4 w-4" />,
-        onSelect: () => {
-          if (canUndo) jumpToHistory(state.currentHistoryIndex - 1)
-        },
-      },
-      {
-        id: "action-redo",
-        group: "Actions",
-        label: "Redo change",
-        description: canRedo ? formatShortcut("Z", { shift: true }) : "Nothing to redo",
-        keywords: ["redo", "forward", "history"],
-        icon: <Redo2 className="h-4 w-4" />,
-        onSelect: () => {
-          if (canRedo) jumpToHistory(state.currentHistoryIndex + 1)
-        },
-      },
-      {
-        id: "action-keyboard-shortcuts",
-        group: "Actions",
-        label: "Keyboard shortcuts",
-        keywords: ["keyboard", "shortcuts", "help", "cheatsheet", "hotkeys"],
-        icon: <CommandIcon className="h-4 w-4" />,
-        onSelect: () => setShortcutsOpen(true),
-      },
-      {
-        id: "action-discard",
-        group: "Actions",
-        label: "Discard all changes",
-        keywords: ["discard", "reset", "revert"],
-        icon: <RotateCcw className="h-4 w-4" />,
-        onSelect: handleDiscardWithConfirmation,
-      },
-      {
-        id: "action-save-json",
-        group: "Actions",
-        label: "Save page as JSON",
-        keywords: ["save", "export", "json", "download"],
-        icon: <FileJson className="h-4 w-4" />,
-        onSelect: onSaveAsJson,
-        disabled: isSavingJson,
-      },
-      {
-        id: "action-save-shortcode",
-        group: "Actions",
-        label: "Save page as Shortcode",
-        keywords: ["save", "export", "shortcode", "download"],
-        icon: <FileText className="h-4 w-4" />,
-        onSelect: onSaveAsShortcode,
-        disabled: isSavingShortcode,
-      },
-      {
-        id: "action-save-html",
-        group: "Actions",
-        label: "Export page as HTML",
-        keywords: ["export", "html", "download"],
-        icon: <Download className="h-4 w-4" />,
-        onSelect: onSaveAsHtml,
-        disabled: isSavingHtml,
-      },
-      {
-        id: "action-save-html-self-contained",
-        group: "Actions",
-        label: "Export self-contained HTML",
-        description: "Inline CSS, embed images, and bundle React locally",
-        keywords: ["export", "html", "download", "self-contained", "offline", "base64"],
-        icon: <Download className="h-4 w-4" />,
-        onSelect: onSaveAsSelfContainedHtml ?? onSaveAsHtml,
-        disabled: isSavingHtml,
-      },
-      {
-        id: "action-preview-export",
-        group: "Actions",
-        label: "Preview export",
-        keywords: ["preview", "export", "html", "validate"],
-        icon: <Eye className="h-4 w-4" />,
-        onSelect: () => runValidation("preview"),
-      },
-      {
-        id: "action-copy-html",
-        group: "Actions",
-        label: "Copy HTML to clipboard",
-        keywords: ["copy", "html", "clipboard", "export"],
-        icon: <Copy className="h-4 w-4" />,
-        onSelect: () => runValidation("copy"),
-      },
-      {
-        id: "action-import-json",
-        group: "Actions",
-        label: "Import page from JSON",
-        keywords: ["import", "load", "json", "upload"],
-        icon: <Upload className="h-4 w-4" />,
-        onSelect: onImportJson,
-        disabled: isLoadingJson,
-      },
-      {
-        id: "action-import-shortcode",
-        group: "Actions",
-        label: "Import page from Shortcode",
-        keywords: ["import", "load", "shortcode", "upload"],
-        icon: <Upload className="h-4 w-4" />,
-        onSelect: onImportShortcode,
-        disabled: isLoadingShortcode,
-      },
-      ...(onOpenAIAssistant
-        ? [
-            {
-              id: "action-open-ai-assistant",
-              group: "Actions",
-              label: "Open AI Assistant",
-              keywords: ["ai", "assistant", "prompt", "chat"],
-              icon: <Bot className="h-4 w-4" />,
-              onSelect: onOpenAIAssistant,
-            },
-          ]
-        : []),
-      {
-        id: "action-duplicate-page",
-        group: "Actions",
-        label: "Duplicate page",
-        keywords: ["duplicate", "copy", "page", "clone"],
-        icon: <Copy className="h-4 w-4" />,
-        onSelect: onDuplicatePage,
-      },
-      ...(onToggleToolbar
-        ? [
-            {
-              id: "action-toggle-toolbar",
-              group: "Actions",
-              label: "Toggle toolbar",
-              description: "Show or hide the floating toolbar",
-              keywords: ["toolbar", "minimize", "maximize", "hide", "show"],
-              icon: <Maximize className="h-4 w-4" />,
-              onSelect: onToggleToolbar,
-            },
-          ]
-        : []),
-      {
-        id: "keyboard-shortcuts",
-        group: "Actions",
-        label: "Keyboard shortcuts",
-        description: "Show all keyboard shortcuts",
-        keywords: ["shortcuts", "help", "cheatsheet", "?"],
-        icon: <CommandIcon className="h-4 w-4" />,
-        onSelect: () => {
-          onOpenKeyboardShortcuts?.()
-          onOpenChange(false)
-        },
-      },
-    ]
-
-    const insertParent = state.selectedComponentId
-      ? componentOperations.findComponentById(state.componentTree, state.selectedComponentId)
-      : currentPage
-    const insertParentId = insertParent?.attributes.id
-    const insertCommands: PaletteCommand[] = (insertParent ? getComponentsAllowedIn(insertParent.tag) : []).map(({ tag, category }) => {
-      const info = getComponentInfo(tag)
-      return {
-        id: `insert-${tag}`,
-        group: "Insert component",
-        label: `Insert ${info.label}`,
-        description: state.selectedComponentId ? "Inside the selected component" : "Onto the current page",
-        keywords: [tag, ...info.keywords],
-        icon: info.Icon,
-        category,
-        onSelect: () => componentOperations.addComponent({ tag, parentId: insertParentId }),
-      }
-    })
-
-    const pageTemplateCommands: PaletteCommand[] = templates.map((template) => ({
-      id: `page-template-${template.id}`,
-      group: "Page Templates",
-      label: `Apply template: ${template.name}`,
-      description: template.description,
-      keywords: [template.category, ...template.tags, "preview"],
-      icon: <TemplateThumbnailIcon template={template} />,
-      onSelect: () => {
-        captureEvent("page_template_applied", { pageTemplateId: template.id, source: "command-palette" }); onApplyPageTemplate(template.id)
-        toast({ title: "Page template applied", description: template.name })
-      },
-    }))
-
-    const jumpCommands: PaletteCommand[] =
-      state.pageBuilderMode === "edit" && currentPage
-        ? flattenPageTree(currentPage).map(({ node, depth }) => {
-            const info = getComponentInfo(node.tag)
-            const preview = previewText(node)
-            return {
-              id: `jump-${node.attributes.id}`,
-              group: "Jump to component",
-              label: `${"  ".repeat(depth)}${info.label}`,
-              description: preview ? `“${preview}”` : node.attributes.id,
-              keywords: [node.tag, node.attributes.id, preview ?? ""],
-              icon: info.Icon,
-              onSelect: () => componentOperations.setSelectedComponent(node.attributes.id),
-            }
-          })
-        : []
-
-    return [...actionCommands, ...insertCommands, ...pageTemplateCommands, ...jumpCommands]
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- stable command list; callbacks are stable enough for palette rebuild
-  }, [
-    state.pageBuilderMode,
-    state.selectedComponentId,
-    state.currentHistoryIndex,
-    state.history,
-    canUndo,
-    canRedo,
-    currentPage,
-    componentOperations,
-    templates,
+  // Command-group hooks, each with explicit dependencies.
+  const actionCommands = useActionCommands({
+    state,
     dispatch,
-    jumpToHistory,
-    onApplyPageTemplate,
-    onDiscardChanges,
-    onSaveAsHtml,
-    onSaveAsSelfContainedHtml,
+    handleDiscardWithConfirmation,
     onSaveAsJson,
     onSaveAsShortcode,
+    onSaveAsHtml,
+    onSaveAsSelfContainedHtml,
     onImportJson,
     onImportShortcode,
+    onOpenAIAssistant,
     onDuplicatePage,
     onToggleToolbar,
+    onOpenKeyboardShortcuts,
+    onOpenChange,
+    setShortcutsOpen,
     isSavingJson,
     isSavingShortcode,
     isSavingHtml,
     isLoadingJson,
     isLoadingShortcode,
-  ])
+    runValidation,
+  })
+
+  const insertComponentCommands = useInsertComponentCommands({
+    state,
+    componentOperations,
+  })
+
+  const pageTemplateCommands = usePageTemplateCommands({
+    templates,
+    onApplyPageTemplate,
+  })
+
+  const jumpToComponentCommands = useJumpToComponentCommands({
+    state,
+    componentOperations,
+  })
+
+  const commands = useMemo<ReadonlyArray<PaletteCommand>>(
+    () => [...actionCommands, ...insertComponentCommands, ...pageTemplateCommands, ...jumpToComponentCommands],
+    [actionCommands, insertComponentCommands, pageTemplateCommands, jumpToComponentCommands],
+  )
 
   const filteredCommands = useMemo(() => {
     const term = search.trim().toLowerCase()
