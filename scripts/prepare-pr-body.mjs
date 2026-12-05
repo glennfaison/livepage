@@ -90,7 +90,10 @@ function parseArgs(args) {
 }
 
 function markdownInlineCode(value) {
-  return `\`${value.replaceAll("`", "\\`")}\``
+  const backtickRuns = value.match(/`+/g) ?? []
+  const delimiter = "`".repeat(Math.max(1, ...backtickRuns.map((run) => run.length + 1)))
+  const padding = value.startsWith("`") || value.endsWith("`") ? " " : ""
+  return `${delimiter}${padding}${value}${padding}${delimiter}`
 }
 
 export function renderPullRequestBody(template, { summary, checks, baselineNotes = [] }) {
@@ -105,9 +108,14 @@ export function renderPullRequestBody(template, { summary, checks, baselineNotes
   const injectAfterComment = (source, heading, content) => {
     const headingIndex = source.indexOf(`## ${heading}`)
     if (headingIndex === -1) throw new Error(`PR template is missing the "## ${heading}" heading.`)
+    const nextHeadingIndex = source.indexOf("\n## ", headingIndex + 3)
     const commentStart = source.indexOf("<!--", headingIndex)
     const commentEnd = source.indexOf("-->", commentStart)
-    if (commentStart === -1 || commentEnd === -1) {
+    if (
+      commentStart === -1 ||
+      commentEnd === -1 ||
+      (nextHeadingIndex !== -1 && (commentStart > nextHeadingIndex || commentEnd > nextHeadingIndex))
+    ) {
       throw new Error(`PR template is missing its guidance comment under "## ${heading}".`)
     }
     const insertionIndex = commentEnd + 3

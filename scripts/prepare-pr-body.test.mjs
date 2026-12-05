@@ -15,6 +15,7 @@ test("renders summary and exact check results into the repository template", () 
         status: "failed",
         exitCode: 1,
       },
+      { command: "npm test -- `selector`", status: "passed", exitCode: 0 },
     ],
   })
 
@@ -23,6 +24,7 @@ test("renders summary and exact check results into the repository template", () 
   assert.match(body, /## Testing/)
   assert.match(body, /`npm run lint` — passed\./)
   assert.match(body, /`npm test -- --runInBand __tests__\/integration\/page-viewport\.test\.tsx` — failed \(exit code 1\)\./)
+  assert.match(body, /`` npm test -- `selector` `` — passed\./)
   assert.match(body, /## Checklist/)
   assert.match(body, /- \[ \] `npm run lint` and the relevant `npm test` selectors pass/)
   assert.ok(body.indexOf("## Summary") < body.indexOf("## Testing"))
@@ -38,4 +40,17 @@ test("records baseline notes without marking review checklists automatically", (
 
   assert.match(body, /Baseline note: `npx tsc --noEmit` reports existing test typing errors on develop\./)
   assert.match(body, /- \[ \] Known baseline failures are recorded separately/)
+})
+
+test("does not use a later section's comment when the current section's comment is missing", () => {
+  const templateWithoutSummaryComment = template.replace(/<!--[\s\S]*?-->/, "")
+
+  assert.throws(
+    () =>
+      renderPullRequestBody(templateWithoutSummaryComment, {
+        summary: "A focused change.",
+        checks: [{ command: "npm run lint", status: "passed", exitCode: 0 }],
+      }),
+    /missing its guidance comment under "## Summary"/,
+  )
 })
