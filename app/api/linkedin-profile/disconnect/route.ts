@@ -1,18 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { LINKEDIN_SESSION_COOKIE } from "@/server/features/linkedin-profile"
-
-function rejectExplicitCrossOrigin(request: NextRequest): NextResponse | null {
-  const originValue = request.headers.get("origin") ?? request.headers.get("referer")
-  if (!originValue) return null
-  try {
-    if (new URL(originValue).origin !== request.nextUrl.origin) {
-      return NextResponse.json({ error: "Invalid request origin" }, { status: 403 })
-    }
-  } catch {
-    return NextResponse.json({ error: "Invalid request origin" }, { status: 403 })
-  }
-  return null
-}
+import { LINKEDIN_SESSION_COOKIE, rejectExplicitCrossOrigin } from "@/server/features/linkedin-profile"
 
 export const POST = (request: NextRequest) => {
   const rejected = rejectExplicitCrossOrigin(request)
