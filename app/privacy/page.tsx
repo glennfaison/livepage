@@ -3,7 +3,7 @@ import { PublicPageLayout } from "@/app/public-page-layout"
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "A factual overview of data handling in the LivePage web app and its optional features.",
+  description: "A factual overview of data handling in the LivePageCrafter web app and its optional features.",
   alternates: {
     canonical: "/privacy",
   },
@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <PublicPageLayout title="Privacy overview">
+    <PublicPageLayout title="LivePageCrafter privacy overview">
       <p className="text-lg leading-8 text-muted-foreground">
-        This page describes data handling in the LivePage web app. LivePage is an early-development
+        This page describes data handling in the LivePageCrafter web app. LivePageCrafter is an early-development
         project and does not require an account. This overview is informational and does not replace
         the privacy notices of services you choose to connect or use.
       </p>
@@ -27,7 +27,7 @@ export default function PrivacyPage() {
       </p>
       <h2 className="pt-3 text-xl font-semibold">Analytics and diagnostics</h2>
       <p className="leading-7">
-        When configured and enabled for a deployment, LivePage uses PostHog for product analytics,
+        When configured and enabled for a deployment, LivePageCrafter uses PostHog for product analytics,
         error reporting, and session replay, as well as Vercel Analytics and Speed Insights for
         page-view and performance measurements. Session replay is configured to mask all input
         values and page text. The project does not intentionally send full page trees or canvas

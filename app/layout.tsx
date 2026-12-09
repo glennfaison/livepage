@@ -15,12 +15,12 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default: siteTitle,
-    template: "%s · LivePage",
+    template: "%s · LivePageCrafter",
   },
   description: siteDescription,
-  applicationName: "LivePage",
-  authors: [{ name: "LivePage" }],
-  creator: "LivePage",
+  applicationName: "LivePageCrafter",
+  authors: [{ name: "LivePageCrafter" }],
+  creator: "LivePageCrafter",
   keywords: siteKeywords,
   alternates: {
     canonical: "/",
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "/",
-    siteName: "LivePage",
+    siteName: "LivePageCrafter",
     title: siteTitle,
     description: siteDescription,
     images: [
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
         url: "/og-image.svg",
         width: 1200,
         height: 630,
-        alt: "LivePage — visual page builder",
+        alt: "LivePageCrafter — visual page builder",
       },
     ],
   },
@@ -73,7 +73,7 @@ export const viewport: Viewport = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "LivePage",
+  name: "LivePageCrafter",
   applicationCategory: "DesignApplication",
   operatingSystem: "Web",
   description: siteDescription,

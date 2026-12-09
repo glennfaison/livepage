@@ -35,7 +35,7 @@ export function deserializeAppStateFromJson(input: string): ReadonlyArray<AppNod
       variant: "default",
     })
     logger.warn(
-      `[LivePage Import] Fixed ${duplicateCount} duplicate component ID(s): ${fixedIds.map(({ oldId, newId }) => `${oldId} → ${newId}`).join(", ")}`
+      `[LivePageCrafter Import] Fixed ${duplicateCount} duplicate component ID(s): ${fixedIds.map(({ oldId, newId }) => `${oldId} → ${newId}`).join(", ")}`
     )
   }
 

@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-LivePage has no tagged releases yet. Only the latest commit on `main` is supported, so please confirm the issue reproduces there before reporting it.
+LivePageCrafter has no tagged releases yet. Only the latest commit on `main` is supported, so please confirm the issue reproduces there before reporting it.
 
 ## Reporting a vulnerability
 
@@ -29,4 +29,4 @@ Some behavior is intentional. Reports about these are still welcome, but they ar
 
 Problems in this project's handling of untrusted input are in scope, for example a crafted JSON, shortcode, or template that runs code without the user having opted in, or that escapes the intended rendering.
 
-Vulnerabilities in third-party dependencies should be reported to their maintainers. If LivePage's use of a dependency makes the problem worse, report that here.
+Vulnerabilities in third-party dependencies should be reported to their maintainers. If LivePageCrafter's use of a dependency makes the problem worse, report that here.

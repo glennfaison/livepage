@@ -388,7 +388,7 @@ export default function BuilderPageClient() {
             <div className="flex min-w-0 items-center gap-2">
               <Link href="/" className="flex min-w-0 items-center gap-2">
                 <Layers className="h-6 w-6 shrink-0 text-primary" />
-                <h1 className="truncate text-xl font-bold">LivePage</h1>
+                <h1 className="truncate text-xl font-bold">LivePageCrafter</h1>
               </Link>
             </div>
             <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">

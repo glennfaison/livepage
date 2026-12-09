@@ -3,7 +3,7 @@ import { PublicPageLayout } from "@/app/public-page-layout"
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Contact the LivePage project through its public GitHub issue tracker.",
+  description: "Contact the LivePageCrafter project through its public GitHub issue tracker.",
   alternates: {
     canonical: "/contact",
   },
@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <PublicPageLayout title="Contact LivePage">
+    <PublicPageLayout title="Contact LivePageCrafter">
       <p className="text-lg leading-8 text-muted-foreground">
-        LivePage is an early-development, open-source project maintained through GitHub. The
+        LivePageCrafter is an early-development, open-source project maintained through GitHub. The
         project does not publish a support email address or postal address; GitHub is the public
         contact channel for questions and project feedback.
       </p>
@@ -23,7 +23,7 @@ export default function ContactPage() {
           className="underline underline-offset-4"
           href="https://github.com/glennfaison/livepage/issues"
         >
-          LivePage issue tracker
+          LivePageCrafter issue tracker
         </a>
         . Search existing issues first, then include what you expected, what happened, and the
         browser and operating system you used. If a problem is reproducible, a short sequence of

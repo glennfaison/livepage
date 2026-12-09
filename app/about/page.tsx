@@ -3,7 +3,7 @@ import { PublicPageLayout } from "@/app/public-page-layout"
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Learn about LivePage, an open-source visual page builder for making and exporting responsive web pages.",
+  description: "Learn about LivePageCrafter, an open-source visual page builder for making and exporting responsive web pages.",
   alternates: {
     canonical: "/about",
   },
@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <PublicPageLayout title="About LivePage">
+    <PublicPageLayout title="About LivePageCrafter">
       <p className="text-lg leading-8 text-muted-foreground">
-        LivePage is an early-development visual page builder. It is designed to help people turn an
+        LivePageCrafter is an early-development visual page builder. It is designed to help people turn an
         idea into a responsive web page by composing reusable design components in a browser-based
         editor, rather than starting with a blank code file.
       </p>
@@ -25,7 +25,7 @@ export default function AboutPage() {
       </p>
       <p className="leading-7">
         When a page is ready, export it as JSON, shortcode, or standalone HTML so the work is not
-        locked to the editor. LivePage does not require an account to use the builder. The project
+        locked to the editor. LivePageCrafter does not require an account to use the builder. The project
         is distributed under the MIT license and is available in its{" "}
         <a
           className="underline underline-offset-4"

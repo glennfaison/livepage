@@ -50,7 +50,7 @@ export function validateImportedFile(file: File, uploadType: "json" | "shortcode
   }
 
   if (file.size === 0) {
-    throw new Error("The selected file is empty. Please choose a valid LivePage export.")
+    throw new Error("The selected file is empty. Please choose a valid LivePageCrafter export.")
   }
 
   if (!file.name.toLowerCase().endsWith(expectedExtension)) {
@@ -203,7 +203,7 @@ export function usePageOperations(state: AppState) {
         return deserializeAppStateFromJson(content) as AppNode[]
       } catch (error) {
         const message = error instanceof Error ? error.message : "Unknown parse error"
-        throw new Error(`This JSON file is not a valid LivePage export: ${message}`)
+        throw new Error(`This JSON file is not a valid LivePageCrafter export: ${message}`)
       }
     },
     onSuccess: (loadedComponentTree) => {
@@ -231,7 +231,7 @@ export function usePageOperations(state: AppState) {
         return deserializeAppStateFromShortcode(content) as AppNode[]
       } catch (error) {
         const message = error instanceof Error ? error.message : "Unknown parse error"
-        throw new Error(`This shortcode file is not a valid LivePage export: ${message}`)
+        throw new Error(`This shortcode file is not a valid LivePageCrafter export: ${message}`)
       }
     },
     onSuccess: (loadedComponentTree) => {

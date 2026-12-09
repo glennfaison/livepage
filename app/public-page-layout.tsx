@@ -12,7 +12,7 @@ export function PublicPageLayout({
     <main className="min-h-screen bg-background px-6 py-8 text-foreground">
       <div className="mx-auto max-w-3xl">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b pb-5">
-          <Link className="font-semibold" href="/">LivePage</Link>
+          <Link className="font-semibold" href="/">LivePageCrafter</Link>
           <nav className="flex flex-wrap gap-4 text-sm text-muted-foreground" aria-label="Primary">
             <Link href="/try">Builder</Link>
             <Link href="/about">About</Link>
@@ -25,7 +25,7 @@ export function PublicPageLayout({
           {children}
         </article>
         <footer className="border-t py-6 text-sm text-muted-foreground">
-          <Link className="underline underline-offset-4" href="/">Return to LivePage</Link>
+          <Link className="underline underline-offset-4" href="/">Return to LivePageCrafter</Link>
         </footer>
       </div>
     </main>

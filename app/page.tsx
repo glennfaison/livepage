@@ -32,7 +32,7 @@ const steps = [
 ]
 
 const faqs = [
-  ["Do I need to know how to code?", "No. LivePage is designed for visual building, so you can create and refine a page without writing code."],
+  ["Do I need to know how to code?", "No. LivePageCrafter is designed for visual building, so you can create and refine a page without writing code."],
   ["Can I export what I build?", "Yes. Export your page as a bundle of HTML, CSS, and JavaScript files so you can host it wherever you like."],
   ["Can I save my work and come back later?", "Yes. Save your project as a shortcode or file, then load it again whenever you are ready to continue."],
   ["What kind of pages can I make?", "Landing pages, personal sites, campaign pages, product launches, and any other focused web experience you can imagine."],
@@ -43,11 +43,11 @@ export default function HomePage() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border/70 bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5 lg:px-8">
-          <Link href="/" className="flex items-center gap-2.5" aria-label="LivePage home">
+          <Link href="/" className="flex items-center gap-2.5" aria-label="LivePageCrafter home">
             <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <Layers3 className="size-5" aria-hidden="true" />
             </span>
-            <span className="text-lg font-semibold tracking-tight">LivePage</span>
+            <span className="text-lg font-semibold tracking-tight">LivePageCrafter</span>
           </Link>
           <nav className="flex items-center gap-3" aria-label="Primary navigation">
             <Link href="#faq" className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground sm:inline-flex">
@@ -71,13 +71,13 @@ export default function HomePage() {
                 A calmer way to create
               </span>
               <h1 className="max-w-3xl text-5xl font-semibold tracking-[-0.06em] md:text-7xl md:leading-[0.98]">
-                LivePage visual page builder
+                LivePageCrafter visual page builder
               </h1>
               <h2 className="mt-4 max-w-xl text-2xl font-normal leading-8 text-muted-foreground md:text-3xl">
                 Turn a blank canvas into a page people remember.
               </h2>
               <p className="mt-7 max-w-xl text-lg leading-8 text-muted-foreground">
-                LivePage gives you the freedom of a design tool and the speed of a visual builder. Create something clear, useful, and ready to share.
+                LivePageCrafter gives you the freedom of a design tool and the speed of a drag-and-drop page builder. Create something clear, useful, and ready to share.
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Button asChild size="lg" className="rounded-full px-6">
@@ -124,10 +124,10 @@ export default function HomePage() {
 
         <section id="faq" className="mx-auto max-w-3xl px-6 py-24 lg:px-8"><p className="text-center text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">Questions, answered</p><h2 className="mt-4 text-center text-3xl font-semibold tracking-tight md:text-5xl">Frequently asked questions</h2><Accordion type="single" collapsible defaultValue="" className="mt-12">{faqs.map(([question, answer], index) => <AccordionItem key={question} value={`item-${index}`}><AccordionTrigger className="text-left text-base md:text-lg">{question}</AccordionTrigger><AccordionContent className="text-base leading-7 text-muted-foreground">{answer}</AccordionContent></AccordionItem>)}</Accordion></section>
 
-        <section className="mx-6 mb-24 rounded-[2rem] bg-primary px-6 py-16 text-center text-primary-foreground md:px-12 lg:mx-auto lg:max-w-6xl"><p className="text-sm font-semibold uppercase tracking-[0.2em] opacity-70">Your next page starts here</p><h2 className="mx-auto mt-4 max-w-2xl text-3xl font-semibold tracking-tight md:text-5xl">Make the first draft the easy part.</h2><p className="mx-auto mt-5 max-w-xl text-primary-foreground/75">Open the builder and see how quickly an idea can become something real.</p><Button asChild size="lg" variant="secondary" className="mt-8 rounded-full px-6"><Link href="/try">Open LivePage <ArrowRight data-icon="inline-end" /></Link></Button></section>
+        <section className="mx-6 mb-24 rounded-[2rem] bg-primary px-6 py-16 text-center text-primary-foreground md:px-12 lg:mx-auto lg:max-w-6xl"><p className="text-sm font-semibold uppercase tracking-[0.2em] opacity-70">Your next page starts here</p><h2 className="mx-auto mt-4 max-w-2xl text-3xl font-semibold tracking-tight md:text-5xl">Make the first draft the easy part.</h2><p className="mx-auto mt-5 max-w-xl text-primary-foreground/75">Open the builder and see how quickly an idea can become something real.</p><Button asChild size="lg" variant="secondary" className="mt-8 rounded-full px-6"><Link href="/try">Open LivePageCrafter <ArrowRight data-icon="inline-end" /></Link></Button></section>
       </main>
 
-      <footer className="border-t"><div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-8"><div className="flex items-center gap-2 font-medium text-foreground"><Layers3 className="size-4" aria-hidden="true" />LivePage</div><nav className="flex flex-wrap gap-4" aria-label="Footer"><Link href="/about">About</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link><Link href="/llms.txt">Agent guidance</Link></nav><p>© {new Date().getFullYear()} LivePage. Build something worth sharing.</p></div></footer>
+      <footer className="border-t"><div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-8"><div className="flex items-center gap-2 font-medium text-foreground"><Layers3 className="size-4" aria-hidden="true" />LivePageCrafter</div><nav className="flex flex-wrap gap-4" aria-label="Footer"><Link href="/about">About</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link><Link href="/llms.txt">Agent guidance</Link></nav><p>© {new Date().getFullYear()} LivePageCrafter. Build something worth sharing.</p></div></footer>
     </div>
   )
 }

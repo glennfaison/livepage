@@ -1,13 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server"
 
-const markdownHomePage = `# LivePage — Visual Page Builder
+const markdownHomePage = `# LivePageCrafter — Visual Page Builder
 
-LivePage is a free visual page builder for creating responsive web pages with reusable design components. Start with a template or blank canvas, arrange page sections, edit content and styles, and preview the result at different screen sizes.
+LivePageCrafter is a free drag-and-drop page builder for creating responsive web pages with reusable design components. Start with a template or blank canvas, arrange page sections, edit content and styles, and preview the result at different screen sizes.
 
-The browser-based editor supports page templates, data sources, undo and redo, and export to JSON, shortcode, or standalone HTML. No account is required.
+The browser-based editor supports page templates, data sources, undo and redo, and export to JSON, shortcode, or standalone HTML. No account is required. LivePageCrafter is designed for people drafting landing pages, portfolios, event pages, and similar focused web experiences.
 
 - [Open the builder](/try)
-- [About LivePage](/about)
+- [About LivePageCrafter](/about)
 - [Contact](/contact)
 - [Privacy overview](/privacy)
 - [Agent guidance](/llms.txt)
@@ -38,11 +38,11 @@ function isKnownPage(pathname: string): boolean {
 }
 
 function markdownNotFound(origin: string): string {
-  return `# Page not found
+  return `# LivePageCrafter page not found
 
-The requested LivePage page does not exist.
+The requested LivePageCrafter page does not exist.
 
-- [LivePage home](${origin}/)
+- [LivePageCrafter home](${origin}/)
 - [Sitemap](${origin}/sitemap.xml)
 - [Agent guidance](${origin}/llms.txt)
 `

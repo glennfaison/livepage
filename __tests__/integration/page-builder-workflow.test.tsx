@@ -94,9 +94,9 @@ describe("BuilderPage Integration", () => {
     render(<BuilderPage />)
 
     // Check for main UI elements
-    expect(screen.getByText("LivePage")).toBeInTheDocument()
-    // 'LivePage' link should be present
-    expect(screen.getByText("LivePage")).toBeInTheDocument()
+    expect(screen.getByText("LivePageCrafter")).toBeInTheDocument()
+    // The LivePageCrafter link should be present.
+    expect(screen.getByText("LivePageCrafter")).toBeInTheDocument()
     // Action buttons
     expect(screen.getByRole("button", { name: /switch to edit mode/i })).toBeInTheDocument()
     expect(screen.getByPlaceholderText("Page Title")).toBeInTheDocument()
