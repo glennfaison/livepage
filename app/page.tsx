@@ -71,7 +71,7 @@ export default function HomePage() {
                 A calmer way to create
               </span>
               <h1 className="max-w-3xl text-5xl font-semibold tracking-[-0.06em] md:text-7xl md:leading-[0.98]">
-                LivePage
+                LivePage visual page builder
               </h1>
               <h2 className="mt-4 max-w-xl text-2xl font-normal leading-8 text-muted-foreground md:text-3xl">
                 Turn a blank canvas into a page people remember.
@@ -127,7 +127,7 @@ export default function HomePage() {
         <section className="mx-6 mb-24 rounded-[2rem] bg-primary px-6 py-16 text-center text-primary-foreground md:px-12 lg:mx-auto lg:max-w-6xl"><p className="text-sm font-semibold uppercase tracking-[0.2em] opacity-70">Your next page starts here</p><h2 className="mx-auto mt-4 max-w-2xl text-3xl font-semibold tracking-tight md:text-5xl">Make the first draft the easy part.</h2><p className="mx-auto mt-5 max-w-xl text-primary-foreground/75">Open the builder and see how quickly an idea can become something real.</p><Button asChild size="lg" variant="secondary" className="mt-8 rounded-full px-6"><Link href="/try">Open LivePage <ArrowRight data-icon="inline-end" /></Link></Button></section>
       </main>
 
-      <footer className="border-t"><div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-8"><div className="flex items-center gap-2 font-medium text-foreground"><Layers3 className="size-4" aria-hidden="true" />LivePage</div><p>© {new Date().getFullYear()} LivePage. Build something worth sharing.</p></div></footer>
+      <footer className="border-t"><div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-8"><div className="flex items-center gap-2 font-medium text-foreground"><Layers3 className="size-4" aria-hidden="true" />LivePage</div><nav className="flex flex-wrap gap-4" aria-label="Footer"><Link href="/about">About</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy</Link><Link href="/llms.txt">Agent guidance</Link></nav><p>© {new Date().getFullYear()} LivePage. Build something worth sharing.</p></div></footer>
     </div>
   )
 }

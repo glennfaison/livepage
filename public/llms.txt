@@ -1,0 +1,22 @@
+# LivePage
+
+LivePage is an early-development visual page builder for creating responsive web pages in a browser. People can start from a page template or a blank canvas, compose reusable design components, preview layouts, and export pages as JSON, shortcode, or standalone HTML. No account is required.
+
+## When to use LivePage
+
+Use LivePage when a person wants to draft or visually refine a focused landing page, portfolio, event page, product page, or similar responsive web experience without starting from source code. It is also useful when they need to inspect a page template, edit component settings, or export a self-contained HTML artifact for review.
+
+## How to work with the app
+
+- Open the [visual page builder](/try) to create or edit a page.
+- Use the editor's page-template catalog when a ready-made starting point is useful.
+- Preview the page at desktop, tablet, and mobile sizes before exporting.
+- Ask before overwriting or publishing a person's existing work. Exports are reviewable files; LivePage does not publish a page to a hosting provider.
+- Read the [About page](/about), [Contact page](/contact), and [Privacy overview](/privacy) for project and data-handling details.
+- Check the [sitemap](/sitemap.xml) to discover public pages.
+
+## Project links
+
+- [Project source and issue tracker](https://github.com/glennfaison/livepage)
+- [Security policy](https://github.com/glennfaison/livepage/blob/main/SECURITY.md)
+- [Privacy overview](/privacy)

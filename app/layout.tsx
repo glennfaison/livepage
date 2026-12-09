@@ -7,19 +7,9 @@ import { RootErrorBoundary } from "@/client/components/error-boundary"
 import { FaviconSwitcher } from "@/client/components/favicon-switcher"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { Analytics } from "@vercel/analytics/next"
+import { siteDescription, siteKeywords, siteTitle, siteUrl } from "@/app/site-config"
 
 const inter = Inter({ subsets: ["latin"] })
-
-const siteTitle = "LivePage — Page Builder"
-const siteDescription =
-  "Build pages visually with LivePage's drag-and-drop page builder. Compose layouts, customize every detail, and export clean HTML, CSS, and JavaScript."
-
-/**
- * Base URL for absolute meta tags (Open Graph, canonical, Twitter).
- * Override with NEXT_PUBLIC_SITE_URL in production deploys.
- */
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "https://livepage.app"
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -31,15 +21,7 @@ export const metadata: Metadata = {
   applicationName: "LivePage",
   authors: [{ name: "LivePage" }],
   creator: "LivePage",
-  keywords: [
-    "page builder",
-    "drag and drop",
-    "visual editor",
-    "HTML export",
-    "landing page",
-    "no-code",
-    "web design",
-  ],
+  keywords: siteKeywords,
   alternates: {
     canonical: "/",
   },
@@ -96,6 +78,7 @@ const jsonLd = {
   operatingSystem: "Web",
   description: siteDescription,
   url: siteUrl,
+  keywords: siteKeywords,
   offers: {
     "@type": "Offer",
     price: "0",
