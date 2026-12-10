@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next"
 import { siteUrl } from "@/app/site-config"
-
-const publicPaths = ["/", "/try", "/about", "/contact", "/privacy"]
+import { publicPaths } from "@/app/site-routes"
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date()
