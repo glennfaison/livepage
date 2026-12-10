@@ -14,21 +14,37 @@ The browser-based editor supports page templates, data sources, undo and redo, a
 - [Sitemap](/sitemap.xml)
 `
 
+/**
+ * Whether the client prefers Markdown over HTML for this document request. Follows RFC 9110
+ * content negotiation: quality values decide, an explicit `text/html` outranks `text/*` and
+ * `*\/*` for HTML, and a tie goes to whichever of the two is listed first (or to Markdown when
+ * HTML is only matched by a wildcard, since the client named Markdown on purpose).
+ */
 function acceptsMarkdown(accept: string | null): boolean {
   if (!accept) return false
 
-  return accept.split(",").some((mediaRange) => {
+  const ranges = accept.split(",").map((mediaRange, index) => {
     const [mediaType, ...parameters] = mediaRange.trim().split(";")
-    if (mediaType.toLowerCase() !== "text/markdown") return false
-
     const quality = parameters
       .map((parameter) => parameter.trim())
       .find((parameter) => parameter.toLowerCase().startsWith("q="))
-    if (!quality) return true
-
-    const value = Number(quality.slice(2))
-    return Number.isFinite(value) && value > 0
+    const value = quality ? Number(quality.slice(2)) : 1
+    return {
+      type: mediaType.trim().toLowerCase(),
+      q: Number.isFinite(value) ? value : 0,
+      index,
+    }
   })
+
+  const markdown = ranges.find((range) => range.type === "text/markdown")
+  if (!markdown || markdown.q <= 0) return false
+
+  const explicitHtml = ranges.find((range) => range.type === "text/html")
+  const html = explicitHtml ?? ranges.find((range) => range.type === "text/*") ?? ranges.find((range) => range.type === "*/*")
+  if (!html) return true
+  if (markdown.q !== html.q) return markdown.q > html.q
+
+  return explicitHtml ? markdown.index < explicitHtml.index : true
 }
 
 function isKnownPage(pathname: string): boolean {
