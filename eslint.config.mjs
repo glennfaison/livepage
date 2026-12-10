@@ -13,6 +13,7 @@ const eslintConfig = [
   {
     ignores: [
       "client/features/serializers/html/generated/**",
+      ".agents/skills/github-agent-workflow/**",
       ".next/**",
       "node_modules/**",
       "coverage/**",

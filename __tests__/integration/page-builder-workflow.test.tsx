@@ -94,9 +94,9 @@ describe("BuilderPage Integration", () => {
     render(<BuilderPage />)
 
     // Check for main UI elements
-    expect(screen.getByText("LivePage")).toBeInTheDocument()
-    // 'LivePage' link should be present
-    expect(screen.getByText("LivePage")).toBeInTheDocument()
+    expect(screen.getByText("LivePageCrafter")).toBeInTheDocument()
+    // The LivePageCrafter link should be present.
+    expect(screen.getByText("LivePageCrafter")).toBeInTheDocument()
     // Action buttons
     expect(screen.getByRole("button", { name: /switch to edit mode/i })).toBeInTheDocument()
     expect(screen.getByPlaceholderText("Page Title")).toBeInTheDocument()
@@ -353,7 +353,7 @@ describe("BuilderPage Integration", () => {
     await userEvent.click(screen.getByRole("button", { name: /templates/i }))
     expect(await screen.findByText("Personal CV / Resume")).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole("button", { name: "Apply Personal CV / Resume template" }))
+    await userEvent.click(screen.getByRole("button", { name: "Apply Personal CV / Resume page template" }))
 
     expect(mockDispatch.mock.calls.map(([action]: [{ type: string }]) => action.type)).toEqual([
       "SET_PAGES",

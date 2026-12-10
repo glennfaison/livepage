@@ -1,6 +1,6 @@
-# LivePage
+# LivePageCrafter
 
-LivePage is a visual page builder. You compose a page from design components in an in-browser editor, connect components to data sources, and export the result as JSON, shortcode, or a standalone HTML file.
+LivePageCrafter is a visual page builder. You compose a page from design components in an in-browser editor, connect components to data sources, and export the result as JSON, shortcode, or a standalone HTML file.
 
 > **Status:** early development (`0.1.0`). Formats and APIs can change without notice.
 
@@ -8,7 +8,7 @@ LivePage is a visual page builder. You compose a page from design components in 
 
 - **Visual editor.** Add, replace, and configure design components such as headers, rows, columns, images, stats, callouts, charts, metric cards, and data tables. Includes undo/redo history and a command palette.
 - **Data sources.** Bind components to REST APIs, GraphQL, JSON feeds, RSS feeds, CSV, generated data, or an authorized LinkedIn OIDC profile through placeholders.
-- **Templates.** Start from bundled templates: SaaS landing page, agency homepage, personal portfolio, CV/resume, blog article, event page, link-in-bio, contact/about, and patient health dashboard.
+- **Page templates.** Start from bundled templates: SaaS landing page, agency homepage, personal portfolio, CV/resume, blog article, event page, link-in-bio, contact/about, and patient health dashboard.
 - **Page assistant (optional).** Describe the page you want in plain language; a chat picks a template, drafts its text, and tunes its design settings. Off unless enabled with `NEXT_PUBLIC_PROMPT_ASSIST_ENABLED=1`. Once enabled, toggle it on in the Settings popover (toolbar) to show the chat bubble (bottom-right) without needing a URL parameter. Includes a command palette action ("Open AI Assistant"), first-visit tooltip, and in-app help; see [Optional: page assistant](#optional-page-assistant).
 - **Import and export.** Save and load pages as JSON or shortcode, or export a standalone HTML page.
 
@@ -65,7 +65,7 @@ LinkedIn OIDC scopes: subject, name, given/family names, picture, locale, and th
 optional email and email-verification claim. LinkedIn does not expose headline,
 about/summary, positions, education, or skills through this normal self-serve
 OIDC profile. Those template fields remain empty; access to broader profile
-permissions requires LinkedIn approval. LivePage does not scrape LinkedIn.
+permissions requires LinkedIn approval. LivePageCrafter does not scrape LinkedIn.
 Standalone HTML files cannot use the LinkedIn session cookie.
 
 ## Development
@@ -98,8 +98,8 @@ Test categories and the CI job order are described in [`.agents/docs/TESTING.md`
 The dev, build, start, and test commands rebuild the HTML export runtime automatically, and `npm install` builds it once (the `postinstall` script). It is generated into `client/features/serializers/html/generated/`, which is git-ignored.
 
 The standalone HTML browser tests run in headless Chromium against both the live
-`/try?template=<id>&mode=preview` page and the exact exported HTML for every bundled
-template at desktop and mobile viewport sizes. They fulfill pinned React imports
+`/try?page-template=<id>&mode=preview` page and the exported page contents for every bundled
+page template at desktop and mobile viewport sizes. They fulfill pinned React imports
 from locally installed React packages and use the preview's local font assets, so
 the comparison does not depend on CDN availability. To install the browser locally,
 run `npx playwright install chromium` once after `npm install`; then run
@@ -140,23 +140,23 @@ Application code is organized by runtime: browser features and UI live in [`clie
 
 ## HTML exports
 
-An HTML export is a single file that opens directly in a modern browser, with no LivePage server needed. It bundles the same registered preview-component implementations and compiled Tailwind CSS generated from the builder's global stylesheet. Keep these limits in mind:
+An HTML export is a single file that opens directly in a modern browser, with no LivePageCrafter server needed. It bundles the same registered preview-component implementations and compiled Tailwind CSS generated from the builder's global stylesheet. Keep these limits in mind:
 
 - The default file loads pinned React and ReactDOM builds from [esm.sh](https://esm.sh), and Inter from Google Fonts, so the browser needs network access when it opens the file.
 - Self-contained export (`Download self-contained HTML`, or the command palette action) is a single file that inlines the compiled CSS, embeds image, favicon, and Open Graph assets as base64 data URLs, and bundles React locally. It does not load esm.sh or Google Fonts. Assets that cannot be fetched at export time stay as URLs.
 - The export runtime uses the registered preview data-source implementations. Network-backed sources must allow the exported page's origin through CORS.
 - Image and other asset URLs stay as references in the default export. They are not embedded. Root-relative public image paths are made absolute against the builder's origin so they can load when the exported file is opened locally. Self-contained export embeds fetchable images instead.
-- Template parity covers initial content and layout at desktop and mobile sizes; live data-source runtime states are not guaranteed to remain visually identical.
+- Standalone exports preserve the page's theme and styling while omitting the editor's centered frame, margins, border, and shadow. Initial page content is checked at desktop and mobile sizes; live data-source runtime states are not guaranteed to remain visually identical.
 
 ## Bundled templates
 
-Templates live in [`client/features/templates/definitions/`](./client/features/templates/definitions/). Each one is versioned (`schema` and `version`), keeps catalog metadata separate from its `content.pages` payload, and stores the page as the same `AppNode` tree the editor uses.
+Templates live in [`client/features/page-templates/definitions/`](./client/features/page-templates/definitions/). Each one is versioned (`schema` and `version`), keeps catalog metadata separate from its `content.pages` payload, and stores the page as the same `AppNode` tree the editor uses.
 
 To add a template:
 
-1. Create a definition in `client/features/templates/definitions/` using only supported design-component tags.
+1. Create a definition in `client/features/page-templates/definitions/` using only supported design-component tags.
 2. Keep catalog metadata (`name`, `description`, `category`, `tags`, `thumbnail`) outside the page payload.
-3. Validate it with `pageTemplateDefinitionSchema` and register it in `client/features/templates/registry.ts`.
+3. Validate it with `pageTemplateDefinitionSchema` and register it in `client/features/page-templates/registry.ts`.
 4. If the template is meant for imported profile data, add `dataMapping` entries that point to the target component ids and fields.
 
 The CV/resume templates include LinkedIn-shaped mapping notes in their `dataMapping` blocks.

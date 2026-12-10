@@ -2,6 +2,7 @@ import type { AppAction, AppNode, AppState, HistoryEntry } from "@/client/featur
 import { generateId } from "@/client/lib/utils"
 import { logger } from "@/client/lib/logger"
 import { deepClone } from "@/client/lib/deep-clone"
+import { componentMetadataByTag } from "@/client/features/design-components/registry-store"
 import {
   insertComponent,
   updateComponent,
@@ -209,16 +210,16 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       const { copied, selectedId } = action.payload
       const canAcceptChild = (parentTag: string, childTag: string) => {
         try {
-          // eslint-disable-next-line @typescript-eslint/no-require-imports
-          const { componentMetadataByTag } = require("@/client/features/design-components/registry-store")
           const parentMeta = componentMetadataByTag[parentTag]
           if (!parentMeta?.acceptsChildren) return false
           if (parentMeta.allowedChildTags && !parentMeta.allowedChildTags.includes(childTag)) return false
           const childMeta = componentMetadataByTag[childTag]
-          if (childMeta?.allowedParentTags && !childMeta.allowedParentTags.includes(parentTag)) return false
+          if (!childMeta) return false
+          if (childMeta.allowedParentTags && !childMeta.allowedParentTags.includes(parentTag)) return false
           return true
         } catch {
-          return true
+          // Fail closed: if metadata is unavailable, do not allow the paste.
+          return false
         }
       }
       const { tree: newTree } = pasteComponent({
@@ -249,7 +250,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     }
 
     case "REPLACE_COMPONENT": {
-      const { oldComponentId, newComponent: providedComponent, newComponentTag } = action.payload
+      const { oldComponentId, newComponent: providedComponent, newComponentTag, historyDescription } = action.payload
       if (!findComponentById(state.componentTree, oldComponentId)) {
         return state
       }
@@ -261,6 +262,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         children: [],
       }
       const newComponentTree = replaceComponent({ components: state.componentTree, oldComponentId, newComponent })
+      const historyText = historyDescription ?? `Replaced ${oldComponentId} with ${tag}`
       return withHistory(
         {
           ...state,
@@ -268,7 +270,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
           selectedComponentId: newComponent.attributes.id,
         },
         newComponentTree,
-        `Replaced ${oldComponentId} with ${tag}`,
+        historyText,
       )
     }
 
@@ -291,6 +293,10 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         newParentId,
         index,
       })
+      // A drop onto the component's own current position (or any no-op) must not record history.
+      if (JSON.stringify(newComponentTree) === JSON.stringify(state.componentTree)) {
+        return state
+      }
       return withHistory(
         {
           ...state,
@@ -467,10 +473,21 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case "DISCARD_CHANGES": {
       if (state.history.length > 1) {
         const firstEntry = state.history[0]
+        const baselineTree = deepClone(firstEntry.pageState)
+        // Baseline active page is the id of the first page node in the restored tree
+        // (initial state uses "page-1"; template apply replaces the tree and sets a different id).
+        const baselinePageId =
+          baselineTree.find((node) => node.tag === "page")?.attributes.id ?? state.activePage
         return {
           ...state,
-          componentTree: deepClone(firstEntry.pageState),
+          componentTree: baselineTree,
+          activePage: baselinePageId,
+          selectedComponentId: "",
+          selectedComponentAncestors: [],
+          history: [firstEntry],
           currentHistoryIndex: 0,
+          historyPreviewIndex: null,
+          originalHistoryState: null,
         }
       }
       return state

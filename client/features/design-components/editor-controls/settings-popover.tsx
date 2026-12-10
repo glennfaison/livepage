@@ -7,7 +7,7 @@ import { cn } from "@/client/lib/utils"
 import type { AppNode } from "@/client/features/types"
 import { ComponentSettingsTabContent, useComponentSettingsEditor } from "./design-component-settings"
 import { DataSourceListViewTabContent, useDataSourceSettingsEditor } from "./data-source-settings"
-import { TemplateTabContent, useTemplateSettingsEditor } from "./template-settings"
+import { ComponentTemplatesTabContent, useComponentTemplateSettingsEditor } from "./component-settings"
 
 export function SettingsPopover({
   component,
@@ -25,13 +25,41 @@ export function SettingsPopover({
   const setIsOpen = onOpenChange ?? setUncontrolledOpen
   const componentSettingsEditor = useComponentSettingsEditor({ component, setIsOpen })
   const dataSourceSettingsEditor = useDataSourceSettingsEditor({ component })
-  const templateSettingsEditor = useTemplateSettingsEditor({ component, setIsOpen })
+  const componentTemplatesEditor = useComponentTemplateSettingsEditor({ component, setIsOpen })
   const { componentInfo, ...componentSettingsTabContent } = componentSettingsEditor
+  const contentRef = React.useRef<HTMLDivElement>(null)
+
+  React.useEffect(() => {
+    if (!isOpen) return
+    const node = contentRef.current
+    let raf = 0
+    const clamp = () => {
+      const el = contentRef.current
+      if (el) {
+        const wrapper = el.parentElement
+        const wRect = wrapper?.getBoundingClientRect()
+        if (wRect) {
+          const vh = window.innerHeight
+          const ph = el.offsetHeight
+          let y = 0
+          if (wRect.top < 12) y = 12 - wRect.top
+          if (wRect.top + y + ph > vh - 12) y = vh - 12 - ph - wRect.top
+          el.style.transform = y ? "translateY(" + y + "px)" : ""
+        }
+      }
+      raf = requestAnimationFrame(clamp)
+    }
+    raf = requestAnimationFrame(clamp)
+    return () => {
+      cancelAnimationFrame(raf)
+      if (node) node.style.transform = ""
+    }
+  }, [isOpen])
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
-      <PopoverContent className="w-[min(24rem,calc(100vw-2rem))] p-0 z-50" side="bottom" align="end" sideOffset={8} collisionPadding={12}>
+      <PopoverContent ref={contentRef} className="w-[min(24rem,calc(100vw-2rem))] p-0 z-50" side="bottom" align="end" sideOffset={8} collisionPadding={12}>
         <div
           data-testid="component-settings-panel"
           className={cn(
@@ -64,7 +92,7 @@ export function SettingsPopover({
                 value="templates"
                 className="rounded-none border-b-2 border-transparent data-[state=active]:border-foreground data-[state=active]:bg-muted cursor-pointer"
               >
-                Templates
+                Component Templates
               </TabsTrigger>
             </TabsList>
 
@@ -77,7 +105,7 @@ export function SettingsPopover({
             </TabsContent>
 
             <TabsContent value="templates" className="mt-0 flex-1 flex flex-col min-h-1 overflow-clip">
-              <TemplateTabContent {...templateSettingsEditor} />
+              <ComponentTemplatesTabContent {...componentTemplatesEditor} />
             </TabsContent>
           </Tabs>
         </div>

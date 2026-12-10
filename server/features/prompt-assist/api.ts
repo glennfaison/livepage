@@ -5,9 +5,13 @@ import { createEnvRateLimiter, getClientKey, rateLimitedResponse } from "@/serve
 import { isPromptAssistEnabled } from "@/shared/features/prompt-assist"
 import { logger } from "@/server/lib/logger"
 
+// match and draft share one per-client bucket so PROMPT_ASSIST_RATE_LIMIT_PER_MINUTE
+// caps total requests across both routes (documented as applying to /match and /draft).
+const matchAndDraftLimiter = createEnvRateLimiter("PROMPT_ASSIST_RATE_LIMIT_PER_MINUTE", 20)
+
 const limiters = {
-  match: createEnvRateLimiter("PROMPT_ASSIST_RATE_LIMIT_PER_MINUTE", 20),
-  draft: createEnvRateLimiter("PROMPT_ASSIST_RATE_LIMIT_PER_MINUTE", 20),
+  match: matchAndDraftLimiter,
+  draft: matchAndDraftLimiter,
   // One assist run makes several refine calls, so this route gets a larger allowance.
   refine: createEnvRateLimiter("PROMPT_ASSIST_REFINE_RATE_LIMIT_PER_MINUTE", 60),
 }
