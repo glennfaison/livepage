@@ -4,6 +4,7 @@ import { readdirSync, statSync } from "node:fs"
 import path from "node:path"
 import { NextRequest } from "next/server"
 import { middleware } from "@/middleware"
+import { siteDescription, siteTitle } from "@/app/site-config"
 
 describe("agent content negotiation", () => {
   it("serves the homepage as Markdown when requested", async () => {
@@ -118,5 +119,15 @@ describe("agent content negotiation", () => {
       // A known page is never answered with the Markdown 404; add new routes to isKnownPage.
       expect([route, response.status]).not.toEqual([route, 404])
     }
+  })
+
+  it("builds the Markdown homepage from the same title and description as the HTML metadata", async () => {
+    const response = middleware(
+      new NextRequest("https://livepage.example/", { headers: { accept: "text/markdown" } }),
+    )
+    const body = await response.text()
+
+    expect(body.startsWith(`# ${siteTitle}\n`)).toBe(true)
+    expect(body).toContain(siteDescription)
   })
 })

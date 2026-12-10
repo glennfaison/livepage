@@ -1,8 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server"
+import { isKnownPage } from "@/app/site-routes"
+import { siteDescription, siteTitle } from "@/app/site-config"
 
-const markdownHomePage = `# LivePageCrafter — Visual Page Builder
+const markdownHomePage = `# ${siteTitle}
 
-LivePageCrafter is a free drag-and-drop page builder for creating responsive web pages with reusable design components. Start with a template or blank canvas, arrange page sections, edit content and styles, and preview the result at different screen sizes.
+${siteDescription} Start with a template or blank canvas, arrange page sections, edit content and styles, and preview the result at different screen sizes.
 
 The browser-based editor supports page templates, data sources, undo and redo, and export to JSON, shortcode, or standalone HTML. No account is required. LivePageCrafter is designed for people drafting landing pages, portfolios, event pages, and similar focused web experiences.
 
@@ -45,12 +47,6 @@ function acceptsMarkdown(accept: string | null): boolean {
   if (markdown.q !== html.q) return markdown.q > html.q
 
   return explicitHtml ? markdown.index < explicitHtml.index : true
-}
-
-function isKnownPage(pathname: string): boolean {
-  return ["/", "/try", "/about", "/contact", "/privacy"].includes(pathname)
-    || /^\/preview\/[^/]+$/.test(pathname)
-    || /^\/preview\/(?:page-templates|component-templates)\/[^/]+$/.test(pathname)
 }
 
 function markdownNotFound(origin: string): string {
