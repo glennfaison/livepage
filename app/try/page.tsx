@@ -3,7 +3,6 @@
 import { Button } from "@/client/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/client/components/ui/dropdown-menu"
 import { selectCurrentPage } from "@/client/features/app-state"
-import { recoverLoadLatest, recoverOverwrite } from "@/client/features/app-state"
 import type { PageBuilderMode } from "@/client/features/app-state"
 import { useAppState } from "@/client/features/app-state"
 import { deepClone } from "@/client/lib/deep-clone"
@@ -17,8 +16,8 @@ import {
   useHistoryOperations,
   PageViewport,
   type PageViewportDimensions,
-  usePageOperations,
 } from "@/client/features/page-builder"
+import { usePageImportExport, useStaleLockRecovery } from "@/client/features/page-builder"
 import {
   useCopyComponentShortcut,
   usePasteComponentShortcut,
@@ -34,13 +33,12 @@ import { ThemeToggle } from "@/client/components/theme-toggle"
 import { PageBuilderErrorBoundary } from "@/client/components/error-boundary"
 import { ChevronDown, Command, Copy, Download, Eye, Layers, Loader2, MonitorPlay, Pencil, Upload, Monitor, RotateCw } from "lucide-react"
 import Link from "next/link"
-import React, { useCallback, useRef, useState, useMemo, useEffect } from "react"
+import React, { useCallback, useState, useMemo, useEffect } from "react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/client/components/ui/select"
 import { Input } from "@/client/components/ui/input"
 import { DragDropProvider } from "@/client/features/design-components/editor-controls"
 import { useFieldDraft } from "@/client/features/page-builder/field-draft"
-import { serializeAppStateAsHtml, serializeAppStateAsJson, validateHtmlExport, ValidationDialog, type ValidationResult } from "@/client/features/serializers"
-import { toast } from "@/client/components/ui/use-toast"
+import { serializeAppStateAsHtml, ValidationDialog } from "@/client/features/serializers"
 
 const pageTemplateDisplayCatalog = describePageTemplateDisplayCatalog()
 
@@ -87,28 +85,42 @@ export default function BuilderPage() {
   const isStale = state.stale
   const pageBuilderMode = state.pageBuilderMode
   const {
-    savePageAsJsonMutation,
-    loadPageFromJsonMutation,
-    loadPageFromShortcodeMutation,
-    savePageAsHtmlMutation,
-    savePageAsShortcodeMutation
-  } = usePageOperations(state)
-  const {
     handleSelectHistory,
     handleHistoryAccept,
     handleHistoryDiscard,
-    handleDiscard
+    handleDiscard,
   } = useHistoryOperations(dispatch, state)
   const componentOperations = useComponentOperations(dispatch, state)
-
-  const jsonFileInputRef = useRef<HTMLInputElement>(null)
-  const shortcodeFileInputRef = useRef<HTMLInputElement>(null)
-  const [saveDropdownOpen, setSaveDropdownOpen] = useState(false)
-  const [loadDropdownOpen, setLoadDropdownOpen] = useState(false)
+  const { onLoadLatest, onExport, onOverwrite } = useStaleLockRecovery({ state })
+  const {
+    jsonFileInputRef,
+    shortcodeFileInputRef,
+    saveDropdownOpen,
+    setSaveDropdownOpen,
+    loadDropdownOpen,
+    setLoadDropdownOpen,
+    saveAsJSON,
+    saveAsShortcode,
+    saveAsHTML,
+    saveAsSelfContainedHTML,
+    previewExport,
+    copyHtmlToClipboard,
+    handleValidationProceed,
+    handleValidationCancel,
+    loadPage,
+    onImportJson,
+    onImportShortcode,
+    validationDialogOpen,
+    validationResult,
+    anyExportPending,
+    anyImportPending,
+    isSavingJson,
+    isSavingShortcode,
+    isSavingHtml,
+    isLoadingJson,
+    isLoadingShortcode,
+  } = usePageImportExport({ state, dispatch, componentOperations })
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
-  const [validationDialogOpen, setValidationDialogOpen] = useState(false)
-  const [pendingExportAction, setPendingExportAction] = useState<"preview" | "copy" | null>(null)
-  const [validationResult, setValidationResult] = useState<ValidationResult | null>(null)
   const [aiAssistantOpen, setAiAssistantOpen] = useState(false)
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "tablet" | "mobile">("desktop")
   const [previewOrientation, setPreviewOrientation] = useState<"portrait" | "landscape">("portrait")
@@ -152,93 +164,6 @@ export default function BuilderPage() {
   // Edit the title locally and only write it on Enter/blur: saving per keystroke
   // pushes a history entry for every character.
   const pageTitleDraft = useFieldDraft(currentPage?.attributes?.title ?? "", commitPageTitle)
-
-  const saveAsJSON = () => {
-    savePageAsJsonMutation.mutate(state.componentTree)
-    setSaveDropdownOpen(false)
-  }
-
-  const saveAsShortcode = () => {
-    savePageAsShortcodeMutation.mutate(state.componentTree)
-    setSaveDropdownOpen(false)
-  }
-
-  const saveAsHTML = () => {
-    savePageAsHtmlMutation.mutate(state.componentTree)
-    setSaveDropdownOpen(false)
-  }
-
-  const saveAsSelfContainedHTML = () => {
-    savePageAsHtmlMutation.mutate({ componentTree: state.componentTree, selfContained: true })
-    setSaveDropdownOpen(false)
-  }
-
-  const previewExport = () => {
-    const validation = validateHtmlExport(state.componentTree, window.location.origin)
-    if (!validation.hasErrors && !validation.hasWarnings) {
-      handleValidationProceedForAction("preview")
-      return
-    }
-    setValidationResult(validation)
-    setPendingExportAction("preview")
-    setValidationDialogOpen(true)
-    setSaveDropdownOpen(false)
-  }
-
-  const copyHtmlToClipboard = () => {
-    const validation = validateHtmlExport(state.componentTree, window.location.origin)
-    if (!validation.hasErrors && !validation.hasWarnings) {
-      handleValidationProceedForAction("copy")
-      return
-    }
-    setValidationResult(validation)
-    setPendingExportAction("copy")
-    setValidationDialogOpen(true)
-    setSaveDropdownOpen(false)
-  }
-
-  const handleValidationProceedForAction = (action: "preview" | "copy") => {
-    if (action === "preview") {
-      const html = serializeAppStateAsHtml(state.componentTree, { assetBaseUrl: window.location.origin })
-      const blob = new Blob([html], { type: "text/html" })
-      const url = URL.createObjectURL(blob)
-      const previewWindow = window.open(url, "_blank")
-      if (!previewWindow) {
-        toast({
-          title: "Preview blocked",
-          description: "Please allow popups for this site to preview the export.",
-          variant: "destructive",
-        })
-        URL.revokeObjectURL(url)
-      }
-    } else if (action === "copy") {
-      const html = serializeAppStateAsHtml(state.componentTree, { assetBaseUrl: window.location.origin })
-      navigator.clipboard.writeText(html).then(
-        () => {
-          toast({
-            title: "HTML copied",
-            description: "Exported HTML has been copied to clipboard.",
-          })
-        },
-        () => {
-          toast({
-            title: "Copy failed",
-            description: "Failed to copy HTML to clipboard.",
-            variant: "destructive",
-          })
-        },
-      )
-    }
-  }
-
-  const handleValidationProceed = () => {
-    if (pendingExportAction) {
-      handleValidationProceedForAction(pendingExportAction)
-    }
-    setValidationDialogOpen(false)
-    setPendingExportAction(null)
-    setValidationResult(null)
-  }
 
   const previewHtml = useMemo(() => {
     if (pageBuilderMode !== "preview" || previewDevice === "desktop") return null
@@ -284,13 +209,6 @@ export default function BuilderPage() {
   const canUndo = state.currentHistoryIndex > 0
   const canRedo = state.currentHistoryIndex < state.history.length - 1
 
-  const anyExportPending =
-    savePageAsJsonMutation.isPending ||
-    savePageAsShortcodeMutation.isPending ||
-    savePageAsHtmlMutation.isPending
-  const anyImportPending =
-    loadPageFromJsonMutation.isPending || loadPageFromShortcodeMutation.isPending
-
   const handleUndo = () => {
     if (canUndo) {
       dispatch({
@@ -330,57 +248,14 @@ export default function BuilderPage() {
     }
   }
 
-  // Load a page from a file
-  const loadPage = (event: React.ChangeEvent<HTMLInputElement>, uploadType: "json" | "shortcode") => {
-    const file = event.target.files?.[0]
-    if (!file) return
-
-    const loadPageMutation = uploadType === "json" ? loadPageFromJsonMutation : loadPageFromShortcodeMutation
-    loadPageMutation.mutate(file, {
-      onSuccess: (loadedComponentTree) => {
-        const currentPage = componentOperations.findComponentById(loadedComponentTree, state.activePage)
-
-        dispatch({ type: "SET_PAGES", payload: loadedComponentTree })
-        dispatch({ type: "SET_ACTIVE_PAGE", payload: currentPage?.attributes.id || "" })
-        dispatch({
-          type: "ADD_TO_HISTORY",
-          payload: {
-            action: "Loaded page",
-            pageState: loadedComponentTree,
-          },
-        })
-      },
-    })
-
-    // Reset the file input
-    if (event.target.type === "file") {
-      event.target.value = ""
-    }
-  }
-
   return (
     <ComponentOperationsContext.Provider value={componentOperations}>
       <div className="flex min-h-screen min-w-0 flex-col overflow-x-clip">
         {isStale && (
           <StaleLockBanner
-            onLoadLatest={() => {
-              recoverLoadLatest()
-            }}
-            onExport={() => {
-              const data = serializeAppStateAsJson(state.componentTree)
-              const blob = new Blob([data], { type: "application/json" })
-              const url = URL.createObjectURL(blob)
-              const a = document.createElement("a")
-              a.href = url
-              a.download = `${(selectCurrentPage(state)?.attributes.title ?? "page").toLowerCase().replace(/\s+/g, "-") || "page"}.json`
-              document.body.appendChild(a)
-              a.click()
-              document.body.removeChild(a)
-              URL.revokeObjectURL(url)
-            }}
-            onOverwrite={() => {
-              recoverOverwrite()
-            }}
+            onLoadLatest={onLoadLatest}
+            onExport={onExport}
+            onOverwrite={onOverwrite}
           />
         )}
         <header className="border-b px-2">
@@ -459,21 +334,21 @@ export default function BuilderPage() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={saveAsShortcode} disabled={savePageAsShortcodeMutation.isPending}>
+                  <DropdownMenuItem onClick={saveAsShortcode} disabled={isSavingShortcode}>
                     <Download className="h-4 w-4 mr-2" />
-                    {savePageAsShortcodeMutation.isPending ? "Exporting..." : "Download as Shortcode"}
+                    {isSavingShortcode ? "Exporting..." : "Download as Shortcode"}
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={saveAsJSON} disabled={savePageAsJsonMutation.isPending}>
+                  <DropdownMenuItem onClick={saveAsJSON} disabled={isSavingJson}>
                     <Download className="h-4 w-4 mr-2" />
-                    {savePageAsJsonMutation.isPending ? "Exporting..." : "Download as JSON"}
+                    {isSavingJson ? "Exporting..." : "Download as JSON"}
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={saveAsHTML} disabled={savePageAsHtmlMutation.isPending}>
+                  <DropdownMenuItem onClick={saveAsHTML} disabled={isSavingHtml}>
                     <Download className="h-4 w-4 mr-2" />
-                    {savePageAsHtmlMutation.isPending ? "Exporting..." : "Download as HTML"}
+                    {isSavingHtml ? "Exporting..." : "Download as HTML"}
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={saveAsSelfContainedHTML} disabled={savePageAsHtmlMutation.isPending}>
+                  <DropdownMenuItem onClick={saveAsSelfContainedHTML} disabled={isSavingHtml}>
                     <Download className="h-4 w-4 mr-2" />
-                    {savePageAsHtmlMutation.isPending ? "Exporting..." : "Download self-contained HTML"}
+                    {isSavingHtml ? "Exporting..." : "Download self-contained HTML"}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={previewExport}>
@@ -651,13 +526,13 @@ export default function BuilderPage() {
           onSaveAsSelfContainedHtml={saveAsSelfContainedHTML}
           onPreviewExport={previewExport}
           onCopyHtml={copyHtmlToClipboard}
-          onImportJson={() => jsonFileInputRef.current?.click()}
-          onImportShortcode={() => shortcodeFileInputRef.current?.click()}
-          isSavingJson={savePageAsJsonMutation.isPending}
-          isSavingShortcode={savePageAsShortcodeMutation.isPending}
-          isSavingHtml={savePageAsHtmlMutation.isPending}
-          isLoadingJson={loadPageFromJsonMutation.isPending}
-          isLoadingShortcode={loadPageFromShortcodeMutation.isPending}
+          onImportJson={onImportJson}
+          onImportShortcode={onImportShortcode}
+          isSavingJson={isSavingJson}
+          isSavingShortcode={isSavingShortcode}
+          isSavingHtml={isSavingHtml}
+          isLoadingJson={isLoadingJson}
+          isLoadingShortcode={isLoadingShortcode}
           onDiscardChanges={handleDiscard}
           onOpenAIAssistant={() => setAiAssistantOpen(true)}
           onOpenKeyboardShortcuts={() => setShortcutsOpen(true)}
@@ -668,13 +543,9 @@ export default function BuilderPage() {
         <ValidationDialog
           validation={validationResult ?? { issues: [], hasErrors: false, hasWarnings: false }}
           onProceed={handleValidationProceed}
-          onCancel={() => {
-            setValidationDialogOpen(false)
-            setPendingExportAction(null)
-            setValidationResult(null)
-          }}
+          onCancel={handleValidationCancel}
           isOpen={validationDialogOpen}
-          onOpenChange={setValidationDialogOpen}
+          onOpenChange={handleValidationCancel}
         />
 
         <AssistChat dispatch={dispatch} enabled={state.promptAssistEnabled} open={aiAssistantOpen} onOpenChange={setAiAssistantOpen} />
