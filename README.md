@@ -1,6 +1,6 @@
-# LivePage
+# LivePageCrafter
 
-LivePage is a visual page builder. You compose a page from design components in an in-browser editor, connect components to data sources, and export the result as JSON, shortcode, or a standalone HTML file.
+LivePageCrafter is a visual page builder. You compose a page from design components in an in-browser editor, connect components to data sources, and export the result as JSON, shortcode, or a standalone HTML file.
 
 > **Status:** early development (`0.1.0`). Formats and APIs can change without notice.
 
@@ -65,7 +65,7 @@ LinkedIn OIDC scopes: subject, name, given/family names, picture, locale, and th
 optional email and email-verification claim. LinkedIn does not expose headline,
 about/summary, positions, education, or skills through this normal self-serve
 OIDC profile. Those template fields remain empty; access to broader profile
-permissions requires LinkedIn approval. LivePage does not scrape LinkedIn.
+permissions requires LinkedIn approval. LivePageCrafter does not scrape LinkedIn.
 Standalone HTML files cannot use the LinkedIn session cookie.
 
 ## Development
@@ -140,7 +140,7 @@ Application code is organized by runtime: browser features and UI live in [`clie
 
 ## HTML exports
 
-An HTML export is a single file that opens directly in a modern browser, with no LivePage server needed. It bundles the same registered preview-component implementations and compiled Tailwind CSS generated from the builder's global stylesheet. Keep these limits in mind:
+An HTML export is a single file that opens directly in a modern browser, with no LivePageCrafter server needed. It bundles the same registered preview-component implementations and compiled Tailwind CSS generated from the builder's global stylesheet. Keep these limits in mind:
 
 - The default file loads pinned React and ReactDOM builds from [esm.sh](https://esm.sh), and Inter from Google Fonts, so the browser needs network access when it opens the file.
 - Self-contained export (`Download self-contained HTML`, or the command palette action) is a single file that inlines the compiled CSS, embeds image, favicon, and Open Graph assets as base64 data URLs, and bundles React locally. It does not load esm.sh or Google Fonts. Assets that cannot be fetched at export time stay as URLs.

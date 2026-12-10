@@ -1,6 +1,6 @@
-# LivePage project context
+# LivePageCrafter project context
 
-LivePage is a page builder. The document being edited is a single **app state**, a tree of readonly **app nodes**. Source code is organized first by runtime (`client/`, `server/`, and `shared/`), then by domain under each runtime's `features/` folder.
+LivePageCrafter is a page builder. The document being edited is a single **app state**, a tree of readonly **app nodes**. Source code is organized first by runtime (`client/`, `server/`, and `shared/`), then by domain under each runtime's `features/` folder.
 
 ## Runtime and module map
 

@@ -1,6 +1,6 @@
-# LivePage
+# LivePageCrafter
 
-This is the project glossary for LivePage: a dedicated reference for entities, relationships, and domain language in the app.
+This is the project glossary for LivePageCrafter: a dedicated reference for entities, relationships, and domain language in the app.
 
 ## Language
 
@@ -78,7 +78,7 @@ A placeholder whose value is derived at runtime, such as the current date.
 _Avoid_: Dynamic token
 
 **Standalone HTML export**:
-An exported page artifact that can be opened directly in a modern browser without running LivePage.
+An exported page artifact that can be opened directly in a modern browser without running LivePageCrafter.
 _Avoid_: Static HTML snapshot
 
 **Prompt assist chat**:

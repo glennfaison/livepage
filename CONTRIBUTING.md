@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for considering contributing to LivePage.
+Thank you for considering contributing to LivePageCrafter.
 
 ## Branch naming (gitflow)
 
