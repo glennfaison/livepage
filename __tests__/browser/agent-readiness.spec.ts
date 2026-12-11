@@ -54,7 +54,7 @@ test("the homepage provides brand and product terms in HTML metadata and JSON-LD
   expect(keywords).toContain("LivePageCrafter page builder")
   expect(keywords).toContain("LivePageCrafter drag and drop page builder")
 
-  const jsonLdText = await page.locator('script[type="application/ld+json"]').textContent()
+  const jsonLdText = await page.locator('script[type="application/ld+json"]').first().textContent()
   expect(jsonLdText).toBeTruthy()
   const jsonLd = JSON.parse(jsonLdText!)
   expect(jsonLd.name).toBe("LivePageCrafter")
