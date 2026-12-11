@@ -1,22 +1,23 @@
-import { siteUrl } from "@/app/site-config"
+import { siteContactEmail, siteOrganizationName, siteUrl } from "@/app/site-config"
 
 type Env = Record<string, string | undefined>
 
 const githubRepositoryUrl = "https://github.com/glennfaison/livepage"
 
 /**
- * `Organization` structured data for the public site, built only from values the owner supplies
- * through `SITE_ORGANIZATION_*` environment variables. Nothing is published by default: with no
- * `SITE_ORGANIZATION_NAME` this returns `null`, and every other field is left out unless it is set
- * (and, for an email or a link, looks valid). Never fill in a value the owner has not approved.
+ * `Organization` structured data for the public site. The name and contact email are the facts the
+ * owner approved in `site-config.ts`; `SITE_ORGANIZATION_*` environment variables override them and
+ * add the rest (phone, postal address, contact type, profile links). Every other field is left out
+ * unless it is set (and, for an email or a link, looks valid). Never fill in a value the owner has
+ * not approved.
  */
 export function buildOrganizationJsonLd(env: Env = process.env, origin: string = siteUrl) {
   const read = (key: string) => env[`SITE_ORGANIZATION_${key}`]?.trim() || undefined
 
-  const name = read("NAME")
+  const name = read("NAME") ?? siteOrganizationName
   if (!name) return null
 
-  const rawEmail = read("EMAIL")
+  const rawEmail = read("EMAIL") ?? siteContactEmail
   const email = rawEmail && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(rawEmail) ? rawEmail : undefined
   const telephone = read("PHONE")
 

@@ -1,24 +1,30 @@
 /** @jest-environment node */
 
 import { buildOrganizationJsonLd, serializeJsonLd } from "@/app/organization-schema"
+import { siteContactEmail, siteOrganizationName } from "@/app/site-config"
 
 const origin = "https://livepage.example"
 const build = (env: Record<string, string | undefined>) => buildOrganizationJsonLd(env, origin)
 
 describe("buildOrganizationJsonLd", () => {
-  it("publishes nothing unless an organization name is set", () => {
-    expect(build({})).toBeNull()
-    expect(build({ SITE_ORGANIZATION_NAME: "   ", SITE_ORGANIZATION_EMAIL: "hi@example.com" })).toBeNull()
-  })
-
-  it("emits only the name, site and GitHub repository when nothing else is set", () => {
-    expect(build({ SITE_ORGANIZATION_NAME: "Example Studio" })).toEqual({
+  it("uses only the approved name and contact email by default, with no phone or address", () => {
+    expect(build({})).toEqual({
       "@context": "https://schema.org",
       "@type": "Organization",
       "@id": "https://livepage.example/#organization",
-      name: "Example Studio",
+      name: siteOrganizationName,
       url: origin,
       sameAs: ["https://github.com/glennfaison/livepage"],
+      email: siteContactEmail,
+      contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: siteContactEmail },
+    })
+  })
+
+  it("lets the environment override the approved name and email", () => {
+    expect(build({ SITE_ORGANIZATION_NAME: "Example Studio", SITE_ORGANIZATION_EMAIL: "hello@example.com" })).toMatchObject({
+      name: "Example Studio",
+      email: "hello@example.com",
+      contactPoint: { email: "hello@example.com" },
     })
   })
 
@@ -52,12 +58,13 @@ describe("buildOrganizationJsonLd", () => {
     expect(organization?.address).not.toHaveProperty("addressRegion")
   })
 
-  it("uses the configured contact type and leaves out the contact point without an email or phone", () => {
-    expect(
-      build({ SITE_ORGANIZATION_NAME: "X", SITE_ORGANIZATION_EMAIL: "a@b.co", SITE_ORGANIZATION_CONTACT_TYPE: "sales" }),
-    ).toMatchObject({ contactPoint: { contactType: "sales" } })
-    expect(build({ SITE_ORGANIZATION_NAME: "X", SITE_ORGANIZATION_CONTACT_TYPE: "sales" })).not.toHaveProperty("contactPoint")
-    expect(build({ SITE_ORGANIZATION_NAME: "X" })).not.toHaveProperty("address")
+  it("uses the configured contact type, and a phone alone is enough for a contact point", () => {
+    expect(build({ SITE_ORGANIZATION_CONTACT_TYPE: "sales" })).toMatchObject({ contactPoint: { contactType: "sales" } })
+    expect(build({ SITE_ORGANIZATION_EMAIL: "bad", SITE_ORGANIZATION_PHONE: "+1 555 0100" })).toMatchObject({
+      contactPoint: { telephone: "+1 555 0100" },
+    })
+    expect(build({})).not.toHaveProperty("address")
+    expect(build({})).not.toHaveProperty("telephone")
   })
 
   it("ignores an invalid email and non-http profile links, and does not repeat a link", () => {

@@ -18,8 +18,10 @@ import {
   Undo2,
   Upload,
   Bot,
+  Mail,
   Maximize,
 } from "lucide-react"
+import { developerContactMailto } from "@/shared/features/site-contact"
 import type { PaletteCommand } from "./command-palette"
 
 export function useActionCommands({
@@ -219,6 +221,16 @@ export function useActionCommands({
             },
           ]
         : []),
+      {
+        id: "action-contact-developer",
+        group: "Actions",
+        label: "Contact the developer",
+        keywords: ["contact", "email", "feedback", "bug", "support", "developer", "help"],
+        icon: <Mail className="h-4 w-4" />,
+        onSelect: () => {
+          window.location.href = developerContactMailto
+        },
+      },
       {
         id: "action-duplicate-page",
         group: "Actions",

@@ -4,7 +4,7 @@ import { readdirSync, statSync } from "node:fs"
 import path from "node:path"
 import { NextRequest } from "next/server"
 import { middleware } from "@/middleware"
-import { siteDescription, siteTitle } from "@/app/site-config"
+import { siteContactEmail, siteDescription, siteTitle } from "@/app/site-config"
 
 describe("agent content negotiation", () => {
   it("serves the homepage as Markdown when requested", async () => {
@@ -129,5 +129,6 @@ describe("agent content negotiation", () => {
 
     expect(body.startsWith(`# ${siteTitle}\n`)).toBe(true)
     expect(body).toContain(siteDescription)
+    expect(body).toContain(`[Contact](/contact): ${siteContactEmail}`)
   })
 })

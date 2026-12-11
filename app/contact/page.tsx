@@ -1,9 +1,10 @@
 import type { Metadata } from "next"
 import { PublicPageLayout } from "@/app/public-page-layout"
+import { siteContactEmail } from "@/app/site-config"
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Contact the LivePageCrafter project through its public GitHub issue tracker.",
+  description: "Contact the LivePageCrafter project by email or through its public GitHub issue tracker.",
   alternates: {
     canonical: "/contact",
   },
@@ -13,9 +14,13 @@ export default function ContactPage() {
   return (
     <PublicPageLayout title="Contact LivePageCrafter">
       <p className="text-lg leading-8 text-muted-foreground">
-        LivePageCrafter is an early-development, open-source project maintained through GitHub. The
-        project does not publish a support email address or postal address; GitHub is the public
-        contact channel for questions and project feedback.
+        LivePageCrafter is an early-development, open-source project maintained through GitHub. You
+        can reach the maintainer by email at{" "}
+        <a className="underline underline-offset-4" href={`mailto:${siteContactEmail}`}>
+          {siteContactEmail}
+        </a>
+        . The project does not publish a postal address, and GitHub is the public channel for
+        questions and project feedback.
       </p>
       <p className="leading-7">
         For a bug report or feature suggestion, visit the{" "}

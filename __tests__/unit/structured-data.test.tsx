@@ -1,6 +1,7 @@
 /** @jest-environment node */
 
 import { renderToStaticMarkup } from "react-dom/server"
+import { siteContactEmail } from "@/app/site-config"
 import { StructuredData } from "@/app/structured-data"
 
 function scripts(env: Record<string, string | undefined>) {
@@ -9,13 +10,15 @@ function scripts(env: Record<string, string | undefined>) {
 }
 
 describe("StructuredData", () => {
-  it("emits only the SoftwareApplication by default, as before", () => {
-    const [application, ...rest] = scripts({})
+  it("emits the SoftwareApplication and an Organization with only the approved facts by default", () => {
+    const [application, organization, ...rest] = scripts({})
 
     expect(rest).toEqual([])
     expect(application).toMatchObject({ "@type": "SoftwareApplication", name: "LivePageCrafter", offers: { price: "0" } })
     expect(application.keywords).toContain("LivePageCrafter page builder")
-    expect(application).not.toHaveProperty("publisher")
+    expect(application.publisher).toEqual({ "@id": organization["@id"] })
+    expect(organization).toMatchObject({ "@type": "Organization", email: siteContactEmail })
+    expect(organization).not.toHaveProperty("address")
   })
 
   it("adds the Organization and names it as the application's publisher when configured", () => {
