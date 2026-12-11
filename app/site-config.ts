@@ -12,3 +12,6 @@ export const siteKeywords = [
   "landing page",
   "no-code web design",
 ]
+
+/** Public facts the project owner has approved for publication. Change them here, not in the pages. */
+export const siteOrganizationName = "LivePageCrafter"

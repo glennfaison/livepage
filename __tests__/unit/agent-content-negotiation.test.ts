@@ -129,5 +129,7 @@ describe("agent content negotiation", () => {
 
     expect(body.startsWith(`# ${siteTitle}\n`)).toBe(true)
     expect(body).toContain(siteDescription)
+    expect(body).toContain("[Contact](/contact)")
+    expect(body).not.toMatch(/mailto:|[\w.+-]+@[\w-]+\.[\w.-]+/)
   })
 })

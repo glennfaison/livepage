@@ -8,6 +8,7 @@ import { FaviconSwitcher } from "@/client/components/favicon-switcher"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { Analytics } from "@vercel/analytics/next"
 import { siteDescription, siteKeywords, siteTitle, siteUrl } from "@/app/site-config"
+import { StructuredData } from "@/app/structured-data"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -70,22 +71,6 @@ export const viewport: Viewport = {
   initialScale: 1,
 }
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "LivePageCrafter",
-  applicationCategory: "DesignApplication",
-  operatingSystem: "Web",
-  description: siteDescription,
-  url: siteUrl,
-  keywords: siteKeywords,
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "USD",
-  },
-}
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -96,10 +81,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <StructuredData />
       </head>
       <body className={inter.className}>
         <ClientProviders>

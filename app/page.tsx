@@ -2,7 +2,8 @@ import Link from "next/link"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/client/components/ui/accordion"
 import { Button } from "@/client/components/ui/button"
 import { ThemeToggle } from "@/client/components/theme-toggle"
-import { ArrowRight, Check, Code2, Download, Layers3, MousePointer2, Sparkles, WandSparkles } from "lucide-react"
+import { ArrowRight, Check, Code2, Download, Layers3, MessageCircle, MousePointer2, Sparkles, WandSparkles } from "lucide-react"
+import { developerContactUrl } from "@/shared/features/site-contact"
 
 const features = [
   {
@@ -52,6 +53,9 @@ export default function HomePage() {
           <nav className="flex items-center gap-3" aria-label="Primary navigation">
             <Link href="#faq" className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground sm:inline-flex">
               FAQ
+            </Link>
+            <Link href="#contact" className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground sm:inline-flex">
+              Contact
             </Link>
             <ThemeToggle />
             <Button asChild size="sm">
@@ -124,6 +128,7 @@ export default function HomePage() {
 
         <section id="faq" className="mx-auto max-w-3xl px-6 py-24 lg:px-8"><p className="text-center text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">Questions, answered</p><h2 className="mt-4 text-center text-3xl font-semibold tracking-tight md:text-5xl">Frequently asked questions</h2><Accordion type="single" collapsible defaultValue="" className="mt-12">{faqs.map(([question, answer], index) => <AccordionItem key={question} value={`item-${index}`}><AccordionTrigger className="text-left text-base md:text-lg">{question}</AccordionTrigger><AccordionContent className="text-base leading-7 text-muted-foreground">{answer}</AccordionContent></AccordionItem>)}</Accordion></section>
 
+        <section id="contact" aria-labelledby="contact-heading" className="mx-auto max-w-3xl px-6 pb-24 text-center lg:px-8"><p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">Get in touch</p><h2 id="contact-heading" className="mt-4 text-3xl font-semibold tracking-tight md:text-5xl">Questions, feedback, or a bug to report?</h2><p className="mx-auto mt-5 max-w-xl text-muted-foreground">LivePageCrafter is built and maintained by one developer, and every message is read. Open an issue on GitHub to ask a question, report a bug or suggest an idea. It is public, so others can follow along and help.</p><div className="mt-8 flex flex-wrap items-center justify-center gap-3"><Button asChild size="lg" className="gap-2 rounded-full px-6"><a href={developerContactUrl} target="_blank" rel="noopener noreferrer"><MessageCircle data-icon="inline-start" />Contact the developer</a></Button><Button asChild size="lg" variant="outline" className="rounded-full px-6"><Link href="/contact">How to reach us</Link></Button></div></section>
         <section className="mx-6 mb-24 rounded-[2rem] bg-primary px-6 py-16 text-center text-primary-foreground md:px-12 lg:mx-auto lg:max-w-6xl"><p className="text-sm font-semibold uppercase tracking-[0.2em] opacity-70">Your next page starts here</p><h2 className="mx-auto mt-4 max-w-2xl text-3xl font-semibold tracking-tight md:text-5xl">Make the first draft the easy part.</h2><p className="mx-auto mt-5 max-w-xl text-primary-foreground/75">Open the builder and see how quickly an idea can become something real.</p><Button asChild size="lg" variant="secondary" className="mt-8 rounded-full px-6"><Link href="/try">Open LivePageCrafter <ArrowRight data-icon="inline-end" /></Link></Button></section>
       </main>
 

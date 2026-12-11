@@ -18,8 +18,10 @@ import {
   Undo2,
   Upload,
   Bot,
+  MessageCircle,
   Maximize,
 } from "lucide-react"
+import { developerContactUrl } from "@/shared/features/site-contact"
 import type { PaletteCommand } from "./command-palette"
 
 export function useActionCommands({
@@ -219,6 +221,16 @@ export function useActionCommands({
             },
           ]
         : []),
+      {
+        id: "action-contact-developer",
+        group: "Actions",
+        label: "Contact the developer",
+        keywords: ["contact", "feedback", "bug", "support", "developer", "help", "github", "issue"],
+        icon: <MessageCircle className="h-4 w-4" />,
+        onSelect: () => {
+          window.open(developerContactUrl, "_blank", "noopener,noreferrer")
+        },
+      },
       {
         id: "action-duplicate-page",
         group: "Actions",
