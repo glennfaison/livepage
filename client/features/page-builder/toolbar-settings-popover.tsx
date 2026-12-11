@@ -2,7 +2,7 @@
 
 import { Button } from "@/client/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger, POPOVER_PANEL_MAX_HEIGHT_CLASS } from "@/client/components/ui/popover"
-import { Bot, Copy, Download, Eye, GripVertical, Keyboard, LayoutDashboard, Mail, Palette, Settings } from "lucide-react"
+import { Bot, Copy, Download, Eye, GripVertical, Keyboard, LayoutDashboard, MessageCircle, Palette, Settings } from "lucide-react"
 import type React from "react"
 import { useCallback, useId, useState } from "react"
 import type { AppAction, AppNode } from "@/client/features/types"
@@ -11,7 +11,7 @@ import { DraggablePanel } from "@/client/features/page-builder/draggable-panel"
 import { useFieldDraft } from "@/client/features/page-builder/field-draft"
 import { toast } from "@/client/components/ui/use-toast"
 import { isPromptAssistEnabled } from "@/shared/features/prompt-assist"
-import { developerContactMailto } from "@/shared/features/site-contact"
+import { developerContactUrl } from "@/shared/features/site-contact"
 
 type ToolbarSettingsPopoverProps = Readonly<{
   isOpen: boolean
@@ -441,8 +441,8 @@ export const ToolbarSettingsPopover: React.FC<ToolbarSettingsPopoverProps> = ({
                   Download as HTML
                 </Button>
                 <Button asChild variant="outline" size="sm" className="justify-start gap-2">
-                  <a href={developerContactMailto} onClick={() => onOpenChange(false)}>
-                    <Mail className="h-4 w-4" />
+                  <a href={developerContactUrl} target="_blank" rel="noopener noreferrer" onClick={() => onOpenChange(false)}>
+                    <MessageCircle className="h-4 w-4" />
                     Contact the developer
                   </a>
                 </Button>

@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react"
 import { useActionCommands } from "@/client/features/command-palette/use-action-commands"
 import type { AppState } from "@/client/features/types"
-import { developerContactMailto } from "@/shared/features/site-contact"
+import { developerContactUrl } from "@/shared/features/site-contact"
 
 jest.mock("@/client/components/ui/use-toast", () => ({ toast: jest.fn() }))
 
@@ -34,25 +34,21 @@ function commands() {
 }
 
 describe("command palette: Contact the developer", () => {
-  it("is listed under Actions and findable by contact, email, feedback and bug", () => {
+  it("is listed under Actions and findable by contact, feedback, bug and github", () => {
     const command = commands().find((item) => item.id === "action-contact-developer")
 
     expect(command).toMatchObject({ group: "Actions", label: "Contact the developer" })
-    expect(command?.keywords).toEqual(expect.arrayContaining(["contact", "email", "feedback", "bug"]))
+    expect(command?.keywords).toEqual(expect.arrayContaining(["contact", "feedback", "bug", "github"]))
   })
 
-  it("opens the developer's mailto link when selected", () => {
-    const original = window.location
-    // @ts-expect-error jsdom's location cannot be spied on, so swap in an observable stand-in.
-    delete window.location
-    // @ts-expect-error minimal stand-in that records the assigned href.
-    window.location = { href: "" }
+  it("opens the GitHub issue chooser in a new tab, without giving the page access to this one", () => {
+    const open = jest.spyOn(window, "open").mockImplementation(() => null)
 
     try {
       commands().find((item) => item.id === "action-contact-developer")?.onSelect()
-      expect(window.location.href).toBe(developerContactMailto)
+      expect(open).toHaveBeenCalledWith(developerContactUrl, "_blank", "noopener,noreferrer")
     } finally {
-      window.location = original
+      open.mockRestore()
     }
   })
 })

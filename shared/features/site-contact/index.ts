@@ -1,27 +1,9 @@
 /**
- * How to reach the developer. The email is the one the owner approved for publication; the site
- * pages, the structured data and the in-app contact actions all read it from here so it is
- * changed in one place. Pure and runtime-neutral (no browser or server APIs).
+ * How to reach the developer. No email address or phone number is published: people write to the
+ * project through GitHub. The homepage, the builder's contact actions and the structured data all
+ * read this from here so it is changed in one place. Pure and runtime-neutral.
+ *
+ * Blank issues are disabled in this repository, so this opens GitHub's issue chooser (bug report,
+ * feature request and the private security reporting link).
  */
-export const developerContactEmail = "glennfaison@gmail.com"
-
-export const developerContactSubject = "LivePageCrafter feedback"
-
-export const developerContactBody =
-  "What happened, or what would you like to see?\n\n" +
-  "(Please do not include passwords, API keys or private page content.)"
-
-/** An RFC 6068 `mailto:` URL: percent-encoded subject and body, with CRLF line breaks. */
-export function buildContactMailto({
-  subject = developerContactSubject,
-  body = developerContactBody,
-}: { subject?: string; body?: string } = {}): string {
-  const query = [
-    `subject=${encodeURIComponent(subject)}`,
-    `body=${encodeURIComponent(body.replace(/\r?\n/g, "\r\n"))}`,
-  ].join("&")
-
-  return `mailto:${developerContactEmail}?${query}`
-}
-
-export const developerContactMailto = buildContactMailto()
+export const developerContactUrl = "https://github.com/glennfaison/livepage/issues/new/choose"

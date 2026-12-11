@@ -1,15 +1,16 @@
-import { siteContactEmail, siteOrganizationName, siteUrl } from "@/app/site-config"
+import { siteOrganizationName, siteUrl } from "@/app/site-config"
 
 type Env = Record<string, string | undefined>
 
 const githubRepositoryUrl = "https://github.com/glennfaison/livepage"
 
 /**
- * `Organization` structured data for the public site. The name and contact email are the facts the
- * owner approved in `site-config.ts`; `SITE_ORGANIZATION_*` environment variables override them and
- * add the rest (phone, postal address, contact type, profile links). Every other field is left out
- * unless it is set (and, for an email or a link, looks valid). Never fill in a value the owner has
- * not approved.
+ * `Organization` structured data for the public site. The name is the one the owner approved in
+ * `site-config.ts`, and the only contact published by default is the site's contact page (no email
+ * or phone). `SITE_ORGANIZATION_*` environment variables override the name and add an email, a
+ * phone, a postal address, a contact type and profile links; every other field is left out unless
+ * it is set (and, for an email or a link, looks valid). Never fill in a value the owner has not
+ * approved.
  */
 export function buildOrganizationJsonLd(env: Env = process.env, origin: string = siteUrl) {
   const read = (key: string) => env[`SITE_ORGANIZATION_${key}`]?.trim() || undefined
@@ -17,7 +18,7 @@ export function buildOrganizationJsonLd(env: Env = process.env, origin: string =
   const name = read("NAME") ?? siteOrganizationName
   if (!name) return null
 
-  const rawEmail = read("EMAIL") ?? siteContactEmail
+  const rawEmail = read("EMAIL")
   const email = rawEmail && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(rawEmail) ? rawEmail : undefined
   const telephone = read("PHONE")
 
@@ -49,14 +50,13 @@ export function buildOrganizationJsonLd(env: Env = process.env, origin: string =
     sameAs: [...new Set(sameAs)],
     ...(email && { email }),
     ...(telephone && { telephone }),
-    ...((email || telephone) && {
-      contactPoint: {
-        "@type": "ContactPoint",
-        contactType: read("CONTACT_TYPE") ?? "customer support",
-        ...(email && { email }),
-        ...(telephone && { telephone }),
-      },
-    }),
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: read("CONTACT_TYPE") ?? "customer support",
+      url: `${origin}/contact`,
+      ...(email && { email }),
+      ...(telephone && { telephone }),
+    },
     ...(hasAddress && {
       address: {
         "@type": "PostalAddress",

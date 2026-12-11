@@ -63,8 +63,10 @@ test("the homepage provides brand and product terms in HTML metadata and JSON-LD
   const organizationText = await page.locator('script[type="application/ld+json"]').nth(1).textContent()
   const organization = JSON.parse(organizationText!)
   expect(organization["@type"]).toBe("Organization")
-  expect(organization.email).toBe("glennfaison@gmail.com")
-  expect(organization.contactPoint.email).toBe("glennfaison@gmail.com")
+  expect(organization.name).toBe("LivePageCrafter")
+  expect(organization.contactPoint.url).toMatch(/\/contact$/)
+  expect(organization).not.toHaveProperty("email")
+  expect(organization).not.toHaveProperty("telephone")
   expect(jsonLd.publisher).toEqual({ "@id": organization["@id"] })
 })
 
@@ -96,7 +98,7 @@ test("public trust pages and discovery files are available and complete", async 
       .replace(/\s+/g, " ")
       .trim()
     expect(text.length, route).toBeGreaterThanOrEqual(500)
-    if (route === "/contact") expect(html).toContain('href="mailto:glennfaison@gmail.com"')
+    expect(html, route).not.toMatch(/mailto:|[\w.+-]+@(?:gmail|yahoo|outlook|hotmail)\.com/)
   }
 
   const agentGuidance = await request.get("/llms.txt")
@@ -122,17 +124,17 @@ test("public trust pages and discovery files are available and complete", async 
   expect(robotsTxt).toContain("/sitemap.xml")
 })
 
-test("the homepage and the builder both give a way to contact the developer", async ({ page }) => {
-  const mailto = /^mailto:glennfaison@gmail\.com\?subject=LivePageCrafter%20feedback&body=/
+test("the homepage and the builder both give a way to contact the developer without publishing an email", async ({ page }) => {
+  const contactUrl = "https://github.com/glennfaison/livepage/issues/new/choose"
 
   await page.goto("/")
   const section = page.locator("section#contact")
   await expect(section.getByRole("heading", { level: 2, name: /questions, feedback, or a bug to report/i })).toBeVisible()
-  await expect(section.getByRole("link", { name: /email the developer/i })).toHaveAttribute("href", mailto)
-  await expect(section.getByRole("link", { name: /open a github issue/i })).toHaveAttribute(
-    "href",
-    "https://github.com/glennfaison/livepage/issues",
-  )
+  const contact = section.getByRole("link", { name: /contact the developer/i })
+  await expect(contact).toHaveAttribute("href", contactUrl)
+  await expect(contact).toHaveAttribute("target", "_blank")
+  await expect(section.getByRole("link", { name: /how to reach us/i })).toHaveAttribute("href", "/contact")
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0)
   await page.getByRole("link", { name: "Contact", exact: true }).first().click()
   await expect(page).toHaveURL(/#contact$/)
 
@@ -140,7 +142,8 @@ test("the homepage and the builder both give a way to contact the developer", as
   await page.getByTestId("toolbar-settings-trigger").click()
   const settingsLink = page.getByRole("link", { name: /contact the developer/i })
   await settingsLink.scrollIntoViewIfNeeded()
-  await expect(settingsLink).toHaveAttribute("href", mailto)
+  await expect(settingsLink).toHaveAttribute("href", contactUrl)
+  await expect(settingsLink).toHaveAttribute("target", "_blank")
 
   await page.keyboard.press("Escape")
   await page.keyboard.press("Control+k")

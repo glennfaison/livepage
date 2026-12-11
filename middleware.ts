@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { isKnownPage } from "@/app/site-routes"
-import { siteContactEmail, siteDescription, siteTitle } from "@/app/site-config"
+import { siteDescription, siteTitle } from "@/app/site-config"
 
 const markdownHomePage = `# ${siteTitle}
 
@@ -10,7 +10,7 @@ The browser-based editor supports page templates, data sources, undo and redo, a
 
 - [Open the builder](/try)
 - [About LivePageCrafter](/about)
-- [Contact](/contact): ${siteContactEmail}
+- [Contact](/contact)
 - [Privacy overview](/privacy)
 - [Agent guidance](/llms.txt)
 - [Sitemap](/sitemap.xml)
